@@ -2,6 +2,7 @@ using Adhicom.Application.Common;
 using Microsoft.Extensions.Logging;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Webp;
+using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Processing;
 
 namespace Adhicom.Infrastructure.Services;
@@ -21,11 +22,11 @@ public sealed class ImageService : IImageService
 
     public async Task<ProcessedImage> ProcessAsync(Stream content, string contentType, CancellationToken cancellationToken = default)
     {
-        Image image;
+        Image<Rgba32> image;
         try
         {
             content.Position = 0;
-            image = await Image.LoadAsync(content, cancellationToken);
+            image = await Image.LoadAsync<Rgba32>(content, cancellationToken);
         }
         catch (Exception ex) when (ex is UnknownImageFormatException or InvalidImageContentException or NotSupportedException)
         {
