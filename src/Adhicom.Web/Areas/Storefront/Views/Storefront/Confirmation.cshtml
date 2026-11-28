@@ -53,6 +53,7 @@
             <a class="cart-btn" href="@Model.WhatsAppUrl" target="_blank" rel="noopener">💬 Contacter la boutique sur WhatsApp</a>
         }
         <button type="button" class="btn btn-outline" data-print="1">🖨️ Imprimer le reçu</button>
+        <a class="btn btn-outline" href="/storefront/@store.Slug/Confirmation/@order.OrderNumber/recu.pdf">📄 Reçu PDF</a>
         <a class="btn btn-outline" href="/suivi?numero=@order.OrderNumber">📦 Suivre ma commande</a>
         <a class="btn btn-outline" href="/storefront/@store.Slug">← Retour à la boutique</a>
     </div>

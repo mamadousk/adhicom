@@ -345,6 +345,31 @@ public class StorefrontController : Controller
         return View(new ConfirmationViewModel { Store = store, Order = order, WhatsAppUrl = whatsApp, Currency = settings?.Currency ?? "USD" });
     }
 
+    [HttpGet("/storefront/{storeSlug}/Confirmation/{orderNumber}/recu.pdf")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ConfirmationReceiptPdf(string storeSlug, string orderNumber)
+    {
+        var store = await ResolveStoreAsync(storeSlug);
+        if (store is null) return NotFound();
+        // Même niveau de visibilité que la page de confirmation (le numéro de commande est la capacité)
+        var order = await _db.Orders.AsNoTracking().Include(o => o.Items)
+            .FirstOrDefaultAsync(o => o.StoreId == store.Id && o.OrderNumber == orderNumber);
+        if (order is null) return NotFound();
+
+        var settings = await LoadSettingsAsync(store.Id);
+        try
+        {
+            var pdf = Adhicom.Web.Infrastructure.ReceiptPdf.Generate(store, settings, order);
+            return File(pdf, "application/pdf", $"recu-{order.OrderNumber}.pdf");
+        }
+        catch (Exception)
+        {
+            TempData["Toast"] = "Reçu PDF indisponible pour le moment — utilisez « Imprimer le reçu ».";
+            TempData["ToastType"] = "error";
+            return Redirect($"/storefront/{store.Slug}/Confirmation/{order.OrderNumber}");
+        }
+    }
+
     // ===================== Helpers =====================
     /// <summary>Calcule la remise d'aperçu pour l'affichage (la vérité reste la validation serveur au placement).</summary>
     private async Task ApplyCouponPreviewAsync(Guid storeId, CheckoutViewModel vm, string? couponCode)
