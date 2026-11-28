@@ -111,10 +111,13 @@ public sealed class HostedCheckoutProvider : IPaymentProvider
         var provided = signatureHeader.Trim();
         if (provided.StartsWith("sha256=", StringComparison.OrdinalIgnoreCase)) provided = provided[7..];
 
-        return CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(provided), Encoding.UTF8.GetBytes(hex))
-            || CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(provided), Encoding.UTF8.GetBytes(base64))
-            || CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(provided), Encoding.UTF8.GetBytes(signatureHeader.Trim()));
+        // Comparaison à temps constant ; FixedTimeEquals renvoie false si les longueurs diffèrent.
+        return FixedTimeEqualsUtf8(provided, hex)
+            || FixedTimeEqualsUtf8(provided, base64);
     }
+
+    private static bool FixedTimeEqualsUtf8(string a, string b)
+        => CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(a), Encoding.UTF8.GetBytes(b));
 }
 
 public sealed class PaymentProviderRegistry : IPaymentProviderRegistry
