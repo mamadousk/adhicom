@@ -6,7 +6,7 @@
     @if (Model.Id is not null) { <input type="hidden" asp-for="Id" /> }
     @if (!ViewContext.ModelState.IsValid) { <div class="validation-summary"><div asp-validation-summary="All"></div></div> }
     <div class="form-grid">
-        <div class="form-group"><label asp-for="Key"></label><input asp-for="Key" type="text" placeholder="starter" @(Model.Id is not null ? "readonly" : "") /><span class="field-error" asp-validation-for="Key"></span><p class="form-hint">Identifiant technique stable, ex. free, starter, pro, business.</p></div>
+        <div class="form-group"><label asp-for="Key"></label><input asp-for="Key" type="text" placeholder="starter" readonly="@(Model.Id is not null)" /><span class="field-error" asp-validation-for="Key"></span><p class="form-hint">Identifiant technique stable, ex. free, starter, pro, business.</p></div>
         <div class="form-group"><label asp-for="Name"></label><input asp-for="Name" type="text" /><span class="field-error" asp-validation-for="Name"></span></div>
         <div class="form-group full"><label asp-for="Description"></label><input asp-for="Description" type="text" /></div>
         <div class="form-group"><label asp-for="MonthlyPrice"></label><input asp-for="MonthlyPrice" type="number" step="0.01" min="0" /></div>
