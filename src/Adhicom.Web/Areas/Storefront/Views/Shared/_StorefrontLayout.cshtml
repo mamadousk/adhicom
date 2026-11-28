@@ -36,8 +36,8 @@
   <meta property="og:site_name" content="@(store?.Name ?? "Adhicom")" />
   @if (store?.LogoUrl is not null) { <meta property="og:image" content="@store.LogoUrl" /> }
   <link rel="icon" href="@(store?.LogoUrl ?? "/img/favicon.svg")" />
-  <link rel="stylesheet" href="/css/site.css" />
-  <link rel="stylesheet" href="/css/storefront.css" />
+  <link rel="stylesheet" href="/css/site.css" asp-append-version="true" />
+  <link rel="stylesheet" href="/css/storefront.css" asp-append-version="true" />
   <style>
     :root { --shop-primary: @primary; --shop-secondary: @secondary; --font-display: @fontStack; }
     .shop-name, .product-price, .summary-total { font-family: @fontStack; }
