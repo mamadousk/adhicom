@@ -69,6 +69,7 @@ public class ProductsController : MerchantControllerBase
         {
             StoreId = CurrentStore.Id,
             Name = model.Name,
+            Slug = string.Empty, // généré côté service (création) ; ignoré (édition)
             Description = model.Description,
             Price = model.Price,
             CompareAtPrice = model.CompareAtPrice,
@@ -131,7 +132,7 @@ public class ProductsController : MerchantControllerBase
         }
 
         model.Id = id;
-        var product = new Product { StoreId = CurrentStore.Id, Name = model.Name, Description = model.Description, Price = model.Price, CompareAtPrice = model.CompareAtPrice, Sku = model.Sku, CategoryId = model.CategoryId, Status = model.Status, StockQuantity = model.StockQuantity, WeightKg = model.WeightKg };
+        var product = new Product { StoreId = CurrentStore.Id, Name = model.Name, Slug = string.Empty, Description = model.Description, Price = model.Price, CompareAtPrice = model.CompareAtPrice, Sku = model.Sku, CategoryId = model.CategoryId, Status = model.Status, StockQuantity = model.StockQuantity, WeightKg = model.WeightKg };
         product.Id = id;
 
         var result = await _products.UpdateAsync(product);
