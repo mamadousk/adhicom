@@ -13,10 +13,12 @@ public class OrderNumberGeneratorTests
         {
             var number = generator.Generate();
             Assert.Matches(new Regex("^AHC-\\d{8}-[A-Z2-9]{5}$", RegexOptions.CultureInvariant), number);
-            Assert.DoesNotContain('0', number);
-            Assert.DoesNotContain('O', number);
-            Assert.DoesNotContain('I', number);
-            Assert.DoesNotContain('1', number);
+            // Seul le suffixe aléatoire doit éviter les glyphes ambigus (la date contient forcément 0 et 1).
+            var randomPart = number[^5..];
+            Assert.DoesNotContain('0', randomPart);
+            Assert.DoesNotContain('O', randomPart);
+            Assert.DoesNotContain('I', randomPart);
+            Assert.DoesNotContain('1', randomPart);
         }
     }
 
