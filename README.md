@@ -36,6 +36,19 @@ Boutique de démonstration « Fashion House » incluse uniquement si `Seeds:Demo
 
 Avec Docker Compose (pile complète) : voir `deployment/docker-compose.yml` et `docs/deploiement.md`.
 
+### Dépannage — `RetryLimitExceededException` / « 127.0.0.1:5432 … expressément refusée » au démarrage
+
+Le message « Échec de l'initialisation de la base de données » signifie que l'application **n'arrive pas à joindre PostgreSQL** — ce n'est pas un bug applicatif. Vérifiez, dans l'ordre :
+
+1. **PostgreSQL tourne-t-il ?** Sur Windows : `services.msc` → service `postgresql-x64-*` en cours d'exécution. Avec Docker Desktop (qu'il doit être lancé) : `docker ps` — sinon :
+   ```powershell
+   docker run --name adhicom-pg -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=adhicom_dev -p 5432:5432 -d postgres:17-alpine
+   # déjà créé ? `docker start adhicom-pg`
+   ```
+2. **La base `adhicom_dev` existe-t-elle ?** `psql -U postgres -h localhost -c "CREATE DATABASE adhicom_dev;"` (ignorer l'erreur si elle existe).
+3. **La chaîne de connexion** (appsettings.Development.json) correspond à votre PostgreSQL local : `Host=localhost;Port=5432;Database=adhicom_dev;Username=postgres;Password=...`. Sur un poste avec un mot de passe postgres différent, surchargez sans committer de secret : variable d'environnement `ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=adhicom_dev;Username=postgres;Password=VOTRE_MDP"`.
+4. **Port 5432 déjà pris** par une autre instance ? Changez le port dans la chaîne de connexion ou arrêtez l'autre service.
+
 ## Structure de la solution
 
 ```
