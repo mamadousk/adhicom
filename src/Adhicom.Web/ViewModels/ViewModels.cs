@@ -305,6 +305,12 @@ public class SeoSettingsViewModel
     [StringLength(400)]
     public string? DeliveryInfo { get; set; }
 
+    [StringLength(2000)]
+    public string? AboutText { get; set; }
+
+    [StringLength(1200)]
+    public string? ReturnsText { get; set; }
+
     public string? ContactPhone { get; set; }
 
     [Display(Name = "Livraison gratuite à partir de (montant)")]

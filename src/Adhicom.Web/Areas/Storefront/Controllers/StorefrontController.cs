@@ -153,6 +153,21 @@ public class StorefrontController : Controller
     }
 
     [HttpGet]
+    public async Task<IActionResult> Page(string storeSlug, string id = "apropos")
+    {
+        var store = await ResolveStoreAsync(storeSlug);
+        if (store is null) { Response.StatusCode = StatusCodes.Status404NotFound; return View("StoreNotFound"); }
+        var settings = await LoadSettingsAsync(store.Id);
+        var kind = (id ?? "apropos").ToLowerInvariant();
+        if (kind is not ("apropos" or "retours" or "contact")) kind = "apropos";
+        ViewData["Store"] = store;
+        ViewData["Settings"] = settings;
+        ViewData["PageKind"] = kind;
+        await SetCartCountAsync(store.Id, GetCartToken(store.Id));
+        return View();
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Panier(string storeSlug)
     {
         var store = await ResolveStoreAsync(storeSlug);

@@ -48,6 +48,8 @@ public class StoreSettings : AuditableEntity
     public string? SocialYoutube { get; set; }
     public string? ContactPhone { get; set; }
     public string? DeliveryInfo { get; set; }          // Texte libre affiché sur la boutique
+    public string? AboutText { get; set; }             // Page « À propos » (boutique)
+    public string? ReturnsText { get; set; }           // Page « Retours & échanges » (boutique)
     public decimal? FreeShippingOver { get; set; }     // Livraison offerte au-delà de ce montant (null = jamais)
     public bool ShowBanner { get; set; } = true;
     public string? BannerText { get; set; }

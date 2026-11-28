@@ -157,6 +157,8 @@ public class SettingsController : MerchantControllerBase
         SocialTiktok = model.SocialTiktok,
         SocialYoutube = model.SocialYoutube,
         DeliveryInfo = model.DeliveryInfo,
+        AboutText = string.IsNullOrWhiteSpace(model.AboutText) ? null : model.AboutText.Trim(),
+        ReturnsText = string.IsNullOrWhiteSpace(model.ReturnsText) ? null : model.ReturnsText.Trim(),
         ContactPhone = model.ContactPhone,
         FreeShippingOver = model.FreeShippingOver,
         LowStockThreshold = model.LowStockThreshold
@@ -200,6 +202,8 @@ public class SettingsController : MerchantControllerBase
             SocialTiktok = s?.SocialTiktok,
             SocialYoutube = s?.SocialYoutube,
             DeliveryInfo = s?.DeliveryInfo,
+            AboutText = s?.AboutText,
+            ReturnsText = s?.ReturnsText,
             ContactPhone = s?.ContactPhone,
             FreeShippingOver = s?.FreeShippingOver,
             LowStockThreshold = s?.LowStockThreshold ?? 5
