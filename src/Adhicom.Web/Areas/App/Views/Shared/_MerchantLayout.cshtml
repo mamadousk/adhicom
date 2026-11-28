@@ -61,6 +61,7 @@
         <a class="sidebar-link @Active("/app/notifications")" href="/app/notifications">🔔 Notifications @if (unread > 0) { <span class="count">@unread</span> }</a>
 
         <div style="margin-top:auto;padding-top:1.2rem">
+            <a class="sidebar-link" href="/account/my-data"><span aria-hidden="true">📄</span> Mes données</a>
             <a class="sidebar-link" href="/account/twofactor">🔐 Sécurité (2FA)</a>
             <form method="post" action="/account/logout">@Html.AntiForgeryToken()<button class="sidebar-link" type="submit" style="width:100%;text-align:left;background:none;border:none;cursor:pointer">🚪 Se déconnecter</button></form>
         </div>

@@ -82,6 +82,42 @@ public class CustomersController : MerchantControllerBase
             "text/csv", $"clients-{CurrentStore.Slug}.csv");
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Anonymize(Guid id)
+    {
+        if (CurrentStore is null) return Redirect("/app/stores/create");
+        var customer = await _db.Customers.FirstOrDefaultAsync(c => c.Id == id && c.StoreId == CurrentStore.Id);
+        if (customer is null) return NotFound();
+
+        // 1) Fiche client : PII effacée, agrégats conservés (historique commercial anonymisé)
+        customer.Name = "Client anonymisé";
+        customer.Phone = "anonymized";
+        customer.Email = null;
+        customer.City = null;
+        customer.Address = null;
+        customer.Notes = null;
+        customer.UpdatedAtUtc = DateTime.UtcNow;
+
+        // 2) Instantanés de commande : effacement des coordonnées de livraison
+        var orders = await _db.Orders.Where(o => o.CustomerId == customer.Id && o.StoreId == CurrentStore.Id).ToListAsync();
+        foreach (var o in orders)
+        {
+            o.CustomerName = "Client anonymisé";
+            o.CustomerPhone = "anonymized";
+            o.CustomerEmail = null;
+            o.CustomerCity = null;
+            o.CustomerDistrict = null;
+            o.CustomerAddress = null;
+            o.CustomerInstructions = null;
+            o.UpdatedAtUtc = DateTime.UtcNow;
+        }
+
+        await _db.SaveChangesAsync();
+        TempData["Toast"] = $"Données personnelles de {orders.Count} commande(s) anonymisées. L'historique financier est conservé.";
+        return Redirect($"/app/customers/details/{id}");
+    }
+
     private static string CsvEscape(string? value)
     {
         if (string.IsNullOrEmpty(value)) return string.Empty;

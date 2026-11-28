@@ -7,6 +7,7 @@ using Adhicom.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Adhicom.Web.Controllers;
 
@@ -280,6 +281,80 @@ public class AccountController : Controller
 
     private static string FormatAuthenticatorKey(string key) =>
         string.Join(' ', Enumerable.Range(0, (key.Length + 3) / 4).Select(i => key.Substring(i * 4, Math.Min(4, key.Length - i * 4))));
+
+    // ===================== RGPD — « Mes données » =====================
+    [HttpGet("/account/my-data")]
+    public async Task<IActionResult> MyData()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null) return Redirect("/account/login");
+        ViewData["StoresOwned"] = await CountOwnedStoresAsync(user);
+        return View(user);
+    }
+
+    [HttpPost("/account/my-data/export")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MyDataExport()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null) return Redirect("/account/login");
+
+        var stores = await ListOwnedStoresAsync(user);
+        var roles = await _userManager.GetRolesAsync(user);
+        var payload = new
+        {
+            exportDateUtc = DateTime.UtcNow,
+            compte = new { user.FirstName, user.LastName, user.Email, user.UserName, user.PhoneNumber, user.CreatedAtUtc, user.EmailConfirmed, roles },
+            boutiques = stores.Select(st => new { st.Name, st.Slug, st.Status, st.CreatedAtUtc }),
+            note = "Les commandes de vos boutiques sont conservées au titre des obligations comptables (montants, dates, statuts) ; les coordonnées des acheteurs peuvent être anonymisées depuis l'espace Clients."
+        };
+        var bytes = System.Text.Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(payload, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+        return File(bytes, "application/json", $"adhicom-mes-donnees-{DateTime.UtcNow:yyyyMMdd}.json");
+    }
+
+    [HttpPost("/account/my-data/anonymize")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MyDataAnonymize()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null) return Redirect("/account/login");
+
+        // 1) PII du compte effacée (adresse de livraison/facturation future impossible)
+        var anonEmail = $"deleted-{user.Id}@anon.invalid";
+        user.FirstName = "Compte";
+        user.LastName = "supprimé";
+        user.Email = anonEmail;
+        user.UserName = anonEmail;
+        user.NormalizedEmail = anonEmail.ToUpperInvariant();
+        user.NormalizedUserName = anonEmail.ToUpperInvariant();
+        user.PhoneNumber = null;
+        user.IsActive = false;
+        user.UpdatedAtUtc = DateTime.UtcNow;
+        await _userManager.UpdateAsync(user);
+        await _userManager.ResetSecurityStampAsync(user);
+
+        // 2) Boutiques possédés : fermées (les commandes historiques sont conservées)
+        var db = HttpContext.RequestServices.GetRequiredService<Adhicom.Infrastructure.Persistence.AdhicomDbContext>();
+        var stores = await db.Stores.Where(st => st.OwnerId == Guid.Parse(user.Id)).ToListAsync();
+        foreach (var st in stores) st.Status = Adhicom.Domain.Stores.StoreStatus.Closed;
+        await db.SaveChangesAsync();
+
+        await _signInManager.SignOutAsync();
+        _logger.LogInformation("Compte {UserId} anonymisé (RGPD)", user.Id);
+        return View("MyDataDeleted");
+    }
+
+    private async Task<int> CountOwnedStoresAsync(ApplicationUser user)
+    {
+        var db = HttpContext.RequestServices.GetRequiredService<Adhicom.Infrastructure.Persistence.AdhicomDbContext>();
+        return await db.Stores.CountAsync(st => st.OwnerId == Guid.Parse(user.Id));
+    }
+
+    private async Task<List<Adhicom.Domain.Stores.Store>> ListOwnedStoresAsync(ApplicationUser user)
+    {
+        var db = HttpContext.RequestServices.GetRequiredService<Adhicom.Infrastructure.Persistence.AdhicomDbContext>();
+        return await db.Stores.AsNoTracking().Where(st => st.OwnerId == Guid.Parse(user.Id)).ToListAsync();
+    }
 
     [HttpGet("/account/access-denied")]
     public IActionResult AccessDenied() => View();
