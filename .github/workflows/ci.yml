@@ -52,7 +52,7 @@ jobs:
           status=$?
           if [ $status -ne 0 ]; then
             # Remonte les échecs de tests en annotations ::error:: pour le sandbox (logs bruts inaccessibles).
-            grep -E -i "\[FAIL\]|error message|total tests|failed!|error!" /tmp/unit-security-tests.log | head -80 | while IFS= read -r line; do
+            grep -E -i "fail|error|exception|crash|unable|cannot" /tmp/unit-security-tests.log | head -10 | while IFS= read -r line; do
               echo "::error::$line"
             done
             exit $status
