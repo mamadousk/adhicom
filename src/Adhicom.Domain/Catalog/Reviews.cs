@@ -22,5 +22,4 @@ public class ProductReview : TenantEntity
     public int Rating { get; set; }
     public string? Comment { get; set; }
     public ReviewStatus Status { get; set; } = ReviewStatus.Pending;
-    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 }
