@@ -45,7 +45,18 @@ jobs:
         run: dotnet build Adhicom.sln -c Release --no-restore
 
       - name: Unit + Security tests
-        run: dotnet test Adhicom.sln -c Release --no-build --filter "FullyQualifiedName!~IntegrationTests"
+        shell: bash
+        run: |
+          set -o pipefail
+          dotnet test Adhicom.sln -c Release --no-build --filter "FullyQualifiedName!~IntegrationTests" --logger "console;verbosity=detailed" 2>&1 | tee /tmp/unit-security-tests.log
+          status=$?
+          if [ $status -ne 0 ]; then
+            # Remonte les échecs de tests en annotations ::error:: pour le sandbox (logs bruts inaccessibles).
+            grep -E -i "\[FAIL\]|error message|total tests|failed!|error!" /tmp/unit-security-tests.log | head -80 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit $status
+          fi
 
       - name: Integration tests (HTTP réel, PostgreSQL)
         env:
