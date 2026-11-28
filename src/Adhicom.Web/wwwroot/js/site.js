@@ -127,3 +127,32 @@ document.querySelectorAll('select[data-autosubmit]').forEach(function (sel) {
 document.querySelectorAll('input[data-select-on-click]').forEach(function (input) {
   input.addEventListener('click', function () { input.select(); });
 });
+
+// ---- Apparence : aperçu live du thème (page /app/settings#apparence) ----
+(function () {
+  var preview = document.getElementById('livePreview');
+  var root = document.querySelector('.theme-customizer');
+  if (!preview || !root) return;
+
+  var fontStacks = {
+    system: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    serif: "Georgia, 'Times New Roman', serif",
+    rounded: "'Segoe UI', 'Trebuchet MS', Verdana, sans-serif"
+  };
+  var fontSelect = root.querySelector('[data-live=font]');
+  var primary = root.querySelector('[data-live=primary]');
+  var secondary = root.querySelector('[data-live=secondary]');
+  var apply = function () {
+    var p = (primary && primary.value) || '#0E5A43';
+    var s = (secondary && secondary.value) || '#E3A008';
+    preview.style.setProperty('--lp-primary', p);
+    preview.style.setProperty('--lp-secondary', s);
+    preview.style.setProperty('--lp-font', fontStacks[(fontSelect && fontSelect.value) || 'system']);
+  };
+  [primary, secondary, fontSelect].forEach(function (el) {
+    if (!el) return;
+    el.addEventListener('input', apply);
+    el.addEventListener('change', apply);
+  });
+  apply();
+})();

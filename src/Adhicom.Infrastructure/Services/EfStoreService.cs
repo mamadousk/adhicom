@@ -80,7 +80,7 @@ public sealed class EfStoreService : IStoreService
             throw;
         }
 
-        await _notifications.NotifyAsync(request.OwnerId, store.Id, "store", "Bienvenue sur Adhicom 🎉",
+        await _notifications.NotifyAsync(request.OwnerId, store.Id, "store", "Bienvenue sur Adhicom",
             $"Votre boutique « {store.Name} » a été créée. Son adresse publique : {slug}.adhicom.com", "/app", ct);
 
         return OperationResult<Store>.Ok(store);

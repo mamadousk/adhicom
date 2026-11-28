@@ -113,12 +113,12 @@ public class AccountController : Controller
         await _signInManager.SignInAsync(user, isPersistent: false);
         try
         {
-            await _email.SendAsync(model.Email, "Bienvenue sur Adhicom 🎉",
+            await _email.SendAsync(model.Email, "Bienvenue sur Adhicom",
                 $"Bonjour {model.FirstName},\n\nBienvenue sur Adhicom !\n\nÉtape 1 : créez votre boutique sur https://adhicom.com/app/stores/create (sous-domaine gratuit {(model.Email.Split('@')[0])}.adhicom.com au choix).\nÉtape 2 : ajoutez vos produits et vos moyens de paiement (paiement à la livraison disponible dès le premier jour).\nÉtape 3 : partagez votre lien boutique et recevez vos premières commandes.\n\nBesoin d'aide ? support@adhicom.com\n\n— L'équipe Adhicom (Adhil & Co)");
         }
         catch (Exception ex) { _logger.LogWarning(ex, "E-mail de bienvenue non envoyé à {Email}", model.Email); }
 
-        await _notifications.NotifyAsync(Guid.Parse(user.Id), null, "welcome", "Bienvenue sur Adhicom 🎉",
+        await _notifications.NotifyAsync(Guid.Parse(user.Id), null, "welcome", "Bienvenue sur Adhicom",
             "Votre compte est créé. Créez maintenant votre boutique en quelques minutes.", "/app/stores/create");
 
         _logger.LogInformation("Nouvelle inscription : {Email}", model.Email);
@@ -245,7 +245,7 @@ public class AccountController : Controller
         await _userManager.SetTwoFactorEnabledAsync(user, true);
         var codes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10);
         if (codes is not null) TempData["RecoveryCodes"] = string.Join('\n', codes);
-        TempData["Toast"] = "Double authentification activée 🎉";
+        TempData["Toast"] = "Double authentification activée";
         return Redirect("/account/twofactor");
     }
 

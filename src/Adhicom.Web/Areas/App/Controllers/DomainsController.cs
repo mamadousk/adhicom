@@ -96,7 +96,7 @@ public class DomainsController : MerchantControllerBase
             domain.VerifiedAtUtc = DateTime.UtcNow;
             domain.UpdatedAtUtc = DateTime.UtcNow;
             await _db.SaveChangesAsync(ct);
-            TempData["Toast"] = $"✅ {domain.Domain} est vérifié et sert votre boutique. Le TLS se provisionne côté passerelle (voir la doc opérations).";
+            TempData["Toast"] = $"« {domain.Domain} » est vérifié et sert votre boutique. Le TLS se provisionne côté passerelle (voir la doc opérations).";
         }
         else
         {

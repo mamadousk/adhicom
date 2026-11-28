@@ -50,6 +50,31 @@ public class SettingsController : MerchantControllerBase
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ApplyThemePreset(string? presetKey)
+    {
+        if (RequireCanManage() is { } forbidden) return forbidden;
+        if (CurrentStore is null) return Redirect("/app/stores/create");
+        var preset = Adhicom.Web.Infrastructure.ThemePresets.Find(presetKey);
+        if (preset is null) { TempData["Toast"] = "Thème inconnu."; TempData["ToastType"] = "error"; return Redirect("/app/settings#apparence"); }
+
+        var profile = new Adhicom.Domain.Stores.Store
+        {
+            Id = CurrentStore.Id,
+            Name = CurrentStore.Name,
+            Slug = CurrentStore.Slug,
+            ThemeKey = preset.Key,
+            PrimaryColor = preset.PrimaryColor,
+            SecondaryColor = preset.SecondaryColor,
+            FontFamily = preset.FontFamily
+        };
+        await StoreService.UpdateProfileAsync(CurrentStore.Id, profile);
+
+        TempData["Toast"] = $"Thème « {preset.Name} » appliqué à votre boutique.";
+        return Redirect("/app/settings#apparence");
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> SaveAppearance(AppearanceSettingsViewModel model)
     {
         if (RequireCanManage() is { } forbidden) return forbidden;

@@ -56,7 +56,7 @@ public sealed class OnboardingEmailHostedService : BackgroundService
             if (ageHours < 0) continue;
 
             if (ageHours is >= 48 and < 96 && await SendOnceAsync(db, user, "onboarding_j2",
-                "Votre boutique vous attend 🛒",
+                "Votre boutique vous attend",
                 $"Bonjour {user.FirstName},\n\nVotre compte Adhicom est prêt. Il ne vous reste plus qu'à créer votre boutique (5 minutes) :\nhttps://adhicom.com/app/stores/create\n\nAstuce : ajoutez 3 produits avec photos — les boutiques avec photos reçoivent 3× plus de commandes.\n\n— L'équipe Adhicom", ct))
             {
                 _logger.LogInformation("Onboarding J2 envoyé pour {Email}", user.Email);

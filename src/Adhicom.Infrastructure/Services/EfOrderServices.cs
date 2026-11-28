@@ -401,7 +401,7 @@ public sealed class EfOrderService : IOrderService
             var ownerId = await _db.Stores.AsNoTracking().Where(s => s.Id == store.Id).Select(s => (Guid?)s.OwnerId).FirstOrDefaultAsync(ct);
             if (ownerId is { } oid)
             {
-                await _notifications.NotifyAsync(oid, store.Id, "order", "Nouvelle commande 🛒",
+                await _notifications.NotifyAsync(oid, store.Id, "order", "Nouvelle commande",
                     $"La commande {order.OrderNumber} de {order.CustomerName} ({total:N2} {currency}) est en attente.", $"/app/orders/details/{order.Id}", ct);
             }
             if (!string.IsNullOrWhiteSpace(order.CustomerEmail))
