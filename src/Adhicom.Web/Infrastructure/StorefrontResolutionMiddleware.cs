@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
 
 namespace Adhicom.Web.Infrastructure;
 
@@ -18,12 +19,17 @@ public sealed class HostResolutionMiddleware
     private readonly RequestDelegate _next;
     private readonly ILogger<HostResolutionMiddleware> _logger;
     private readonly string _baseDomain;
+    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly Microsoft.Extensions.Caching.Memory.IMemoryCache? _cache;
 
-    public HostResolutionMiddleware(RequestDelegate next, ILogger<HostResolutionMiddleware> logger, IConfiguration config)
+    public HostResolutionMiddleware(RequestDelegate next, ILogger<HostResolutionMiddleware> logger, IConfiguration config,
+        IServiceScopeFactory scopeFactory, Microsoft.Extensions.Caching.Memory.IMemoryCache? cache = null)
     {
         _next = next;
         _logger = logger;
         _baseDomain = (config["Adhicom:BaseDomain"] ?? "adhicom.com").ToLowerInvariant();
+        _scopeFactory = scopeFactory;
+        _cache = cache;
     }
 
     public async Task InvokeAsync(HttpContext context)
@@ -32,6 +38,20 @@ public sealed class HostResolutionMiddleware
         var path = context.Request.Path.Value ?? "/";
 
         var isStatic = StaticPrefixes.Any(p => path.StartsWith(p, StringComparison.OrdinalIgnoreCase));
+
+        // Domaine personnalisé (CNAME → adhicom.com, Business) : résolution exacte via StoreDomains (cache 60 s)
+        if (!isStatic && !TryGetSubdomain(host, out _) && host != _baseDomain && host != $"www.{_baseDomain}" && host != "localhost" && !System.Net.IPAddress.TryParse(host, out _))
+        {
+            if (!await ResolveCustomDomainAsync(host, context))
+            {
+                context.Response.StatusCode = StatusCodes.Status404NotFound;
+                context.Response.ContentType = "text/plain; charset=utf-8";
+                await context.Response.WriteAsync($"Domaine {host} inconnu ou non vérifié. Configuration : CNAME vers {_baseDomain} puis validation depuis /app/domains.");
+                return;
+            }
+            await _next(context);
+            return;
+        }
 
         if (!isStatic && TryGetSubdomain(host, out var sub))
         {
@@ -70,6 +90,40 @@ public sealed class HostResolutionMiddleware
             "commande" when segments.Length >= 2 => $"/storefront/{slug}/Confirmation/{Uri.EscapeDataString(segments[1])}",
             _ => $"/storefront/{slug}{path}"
         };
+    }
+
+    /// <summary>Vérifie en base qu'un domaine personnalisé vérifié correspond à une boutique active ; réécriture interne /storefront/{slug}.</summary>
+    private async Task<bool> ResolveCustomDomainAsync(string host, HttpContext context)
+    {
+        string? slug = null;
+        var cacheKey = $"custom-domain:{host}";
+        if (_cache is not null && _cache.TryGetValue(cacheKey, out string? cached)) slug = cached;
+        else
+        {
+            try
+            {
+                using var scope = _scopeFactory.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<Adhicom.Infrastructure.Persistence.AdhicomDbContext>();
+                var domain = await db.StoreDomains.AsNoTracking().FirstOrDefaultAsync(d => d.Domain == host && d.IsCustom && d.IsVerified);
+                if (domain is not null)
+                {
+                    var store = await db.Stores.AsNoTracking().FirstOrDefaultAsync(st => st.Id == domain.StoreId && st.Status == Domain.Stores.StoreStatus.Active);
+                    slug = store?.Slug;
+                }
+                if (_cache is not null) _cache.Set(cacheKey, slug, TimeSpan.FromSeconds(60));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Résolution du domaine personnalisé {Host} impossible", host);
+                return false;
+            }
+        }
+
+        if (slug is null) return false;
+        var path = context.Request.Path.Value ?? "/";
+        if (path.StartsWith("/storefront", StringComparison.OrdinalIgnoreCase)) return true; // déjà interne
+        context.Request.Path = RewriteStorefront(path, slug);
+        return true;
     }
 
     private bool TryGetSubdomain(string host, out string subdomain)

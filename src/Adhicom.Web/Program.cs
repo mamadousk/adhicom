@@ -130,6 +130,7 @@ builder.Services.AddScoped<IPaymentProviderRegistry, PaymentProviderRegistry>();
 builder.Services.AddScoped<IPaymentWebhookProcessor, PaymentWebhookProcessor>();
 
 builder.Services.AddScoped<IFileStorage, LocalFileStorage>();
+builder.Services.AddMemoryCache();
 builder.Services.AddScoped<IImageService, ImageService>();
 builder.Services.AddHttpClient("turnstile");
 builder.Services.AddScoped<ITurnstileService, TurnstileService>();
