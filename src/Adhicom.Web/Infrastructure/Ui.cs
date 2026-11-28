@@ -23,45 +23,45 @@ public static class Ui
 
     public static string StoreStatus(StoreStatus s) => s switch
     {
-        StoreStatus.Draft => "Brouillon",
-        StoreStatus.PendingValidation => "En attente de validation",
-        StoreStatus.Active => "Active",
-        StoreStatus.Suspended => "Suspendue",
-        StoreStatus.Disabled => "Désactivée",
-        StoreStatus.Closed => "Fermée",
+        Adhicom.Domain.Common.StoreStatus.Draft => "Brouillon",
+        Adhicom.Domain.Common.StoreStatus.PendingValidation => "En attente de validation",
+        Adhicom.Domain.Common.StoreStatus.Active => "Active",
+        Adhicom.Domain.Common.StoreStatus.Suspended => "Suspendue",
+        Adhicom.Domain.Common.StoreStatus.Disabled => "Désactivée",
+        Adhicom.Domain.Common.StoreStatus.Closed => "Fermée",
         _ => s.ToString()
     };
 
     public static string ProductStatus(ProductStatus s) => s switch
     {
-        ProductStatus.Draft => "Brouillon",
-        ProductStatus.Active => "Publié",
-        ProductStatus.Archived => "Archivé",
+        Adhicom.Domain.Common.ProductStatus.Draft => "Brouillon",
+        Adhicom.Domain.Common.ProductStatus.Active => "Publié",
+        Adhicom.Domain.Common.ProductStatus.Archived => "Archivé",
         _ => s.ToString()
     };
 
     public static string OrderStatus(OrderStatus s) => s switch
     {
-        OrderStatus.Pending => "En attente",
-        OrderStatus.Confirmed => "Confirmée",
-        OrderStatus.Preparing => "En préparation",
-        OrderStatus.ReadyToShip => "Prête à être expédiée",
-        OrderStatus.OutForDelivery => "En livraison",
-        OrderStatus.Delivered => "Livrée",
-        OrderStatus.Cancelled => "Annulée",
-        OrderStatus.Refused => "Refusée",
-        OrderStatus.Returned => "Retournée",
+        Adhicom.Domain.Common.OrderStatus.Pending => "En attente",
+        Adhicom.Domain.Common.OrderStatus.Confirmed => "Confirmée",
+        Adhicom.Domain.Common.OrderStatus.Preparing => "En préparation",
+        Adhicom.Domain.Common.OrderStatus.ReadyToShip => "Prête à être expédiée",
+        Adhicom.Domain.Common.OrderStatus.OutForDelivery => "En livraison",
+        Adhicom.Domain.Common.OrderStatus.Delivered => "Livrée",
+        Adhicom.Domain.Common.OrderStatus.Cancelled => "Annulée",
+        Adhicom.Domain.Common.OrderStatus.Refused => "Refusée",
+        Adhicom.Domain.Common.OrderStatus.Returned => "Retournée",
         _ => s.ToString()
     };
 
     public static string PaymentStatus(PaymentStatus s) => s switch
     {
-        PaymentStatus.Unpaid => "Non encaissé",
-        PaymentStatus.Pending => "En attente",
-        PaymentStatus.Paid => "Payée",
-        PaymentStatus.Failed => "Échoué",
-        PaymentStatus.Refunded => "Remboursé",
-        PaymentStatus.ToBeConfirmed => "À confirmer",
+        Adhicom.Domain.Common.PaymentStatus.Unpaid => "Non encaissé",
+        Adhicom.Domain.Common.PaymentStatus.Pending => "En attente",
+        Adhicom.Domain.Common.PaymentStatus.Paid => "Payée",
+        Adhicom.Domain.Common.PaymentStatus.Failed => "Échoué",
+        Adhicom.Domain.Common.PaymentStatus.Refunded => "Remboursé",
+        Adhicom.Domain.Common.PaymentStatus.ToBeConfirmed => "À confirmer",
         _ => s.ToString()
     };
 
@@ -77,29 +77,29 @@ public static class Ui
 
     public static string SubscriptionStatus(SubscriptionStatus s) => s switch
     {
-        SubscriptionStatus.Active => "Active",
-        SubscriptionStatus.Grace => "Période de grâce",
-        SubscriptionStatus.PastDue => "Impayée (limitée)",
-        SubscriptionStatus.Cancelled => "Annulée",
-        SubscriptionStatus.Expired => "Expirée",
+        Adhicom.Domain.Common.SubscriptionStatus.Active => "Active",
+        Adhicom.Domain.Common.SubscriptionStatus.Grace => "Période de grâce",
+        Adhicom.Domain.Common.SubscriptionStatus.PastDue => "Impayée (limitée)",
+        Adhicom.Domain.Common.SubscriptionStatus.Cancelled => "Annulée",
+        Adhicom.Domain.Common.SubscriptionStatus.Expired => "Expirée",
         _ => s.ToString()
     };
 
     public static string TicketStatus(TicketStatus s) => s switch
     {
-        TicketStatus.Open => "Ouvert",
-        TicketStatus.InProgress => "En cours",
-        TicketStatus.Resolved => "Résolu",
-        TicketStatus.Closed => "Fermé",
+        Adhicom.Domain.Common.TicketStatus.Open => "Ouvert",
+        Adhicom.Domain.Common.TicketStatus.InProgress => "En cours",
+        Adhicom.Domain.Common.TicketStatus.Resolved => "Résolu",
+        Adhicom.Domain.Common.TicketStatus.Closed => "Fermé",
         _ => s.ToString()
     };
 
     public static string ReportStatus(ReportStatus s) => s switch
     {
-        ReportStatus.New => "Nouveau",
-        ReportStatus.Reviewing => "En cours",
-        ReportStatus.Actioned => "Traité",
-        ReportStatus.Dismissed => "Classé sans suite",
+        Adhicom.Domain.Common.ReportStatus.New => "Nouveau",
+        Adhicom.Domain.Common.ReportStatus.Reviewing => "En cours",
+        Adhicom.Domain.Common.ReportStatus.Actioned => "Traité",
+        Adhicom.Domain.Common.ReportStatus.Dismissed => "Classé sans suite",
         _ => s.ToString()
     };
 
