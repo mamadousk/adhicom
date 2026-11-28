@@ -21,6 +21,7 @@ public sealed class HostResolutionMiddleware
     private readonly string _baseDomain;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly Microsoft.Extensions.Caching.Memory.IMemoryCache? _cache;
+    private readonly string[] _hostAllowlist;
 
     public HostResolutionMiddleware(RequestDelegate next, ILogger<HostResolutionMiddleware> logger, IConfiguration config,
         IServiceScopeFactory scopeFactory, Microsoft.Extensions.Caching.Memory.IMemoryCache? cache = null)
@@ -30,6 +31,12 @@ public sealed class HostResolutionMiddleware
         _baseDomain = (config["Adhicom:BaseDomain"] ?? "adhicom.com").ToLowerInvariant();
         _scopeFactory = scopeFactory;
         _cache = cache;
+        // Hôtes de confiance hors domaine racine (prévisualisations de plateforme, dev) : jamais 404.
+        // Configurer via Adhicom:HostAllowlist (suffixes séparés par des virgules).
+        _hostAllowlist = (config["Adhicom:HostAllowlist"] ?? "e2b.app,vercel.app,localhost")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(x => x.ToLowerInvariant().TrimStart('.'))
+            .ToArray();
     }
 
     public async Task InvokeAsync(HttpContext context)
@@ -40,7 +47,8 @@ public sealed class HostResolutionMiddleware
         var isStatic = StaticPrefixes.Any(p => path.StartsWith(p, StringComparison.OrdinalIgnoreCase));
 
         // Domaine personnalisé (CNAME → adhicom.com, Business) : résolution exacte via StoreDomains (cache 60 s)
-        if (!isStatic && !TryGetSubdomain(host, out _) && host != _baseDomain && host != $"www.{_baseDomain}" && host != "localhost" && !System.Net.IPAddress.TryParse(host, out _))
+        if (!isStatic && !TryGetSubdomain(host, out _) && host != _baseDomain && host != $"www.{_baseDomain}" && host != "localhost"
+            && !System.Net.IPAddress.TryParse(host, out _) && !IsAllowlisted(host))
         {
             if (!await ResolveCustomDomainAsync(host, context))
             {
@@ -91,6 +99,9 @@ public sealed class HostResolutionMiddleware
             _ => $"/storefront/{slug}{path}"
         };
     }
+
+    private bool IsAllowlisted(string host)
+        => _hostAllowlist.Any(a => host == a || host.EndsWith("." + a, StringComparison.Ordinal));
 
     /// <summary>Vérifie en base qu'un domaine personnalisé vérifié correspond à une boutique active ; réécriture interne /storefront/{slug}.</summary>
     private async Task<bool> ResolveCustomDomainAsync(string host, HttpContext context)
@@ -161,7 +172,8 @@ public sealed class SecurityHeadersMiddleware
     {
         _next = next;
         // En développement (prévisualisation embarquée), on n'émet pas d'en-têtes anti-iframe.
-        _allowFraming = env.IsDevelopment() || env.IsEnvironment("Testing");
+        // En Testing, les en-têtes sont émis (ils sont vérifiés par les tests de sécurité).
+        _allowFraming = env.IsDevelopment();
     }
 
     public async Task InvokeAsync(HttpContext context)
