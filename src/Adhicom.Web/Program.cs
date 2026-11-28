@@ -23,6 +23,20 @@ using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Sentry (monitoring erreurs) — actif UNIQUEMENT si Sentry:Dsn / SENTRY_DSN est défini (sinon le SDK se désactive).
+// Aucune donnée personnelle envoyée (SendDefaultPii = false). Voir docs/operations.md.
+var sentryDsn = builder.Configuration["Sentry:Dsn"] ?? Environment.GetEnvironmentVariable("SENTRY_DSN");
+if (!string.IsNullOrWhiteSpace(sentryDsn))
+{
+    builder.WebHost.UseSentry(options =>
+    {
+        options.Dsn = sentryDsn;
+        options.Environment = builder.Environment.EnvironmentName;
+        options.TracesSampleRate = 0.1;
+        options.SendDefaultPii = false;
+    });
+}
+
 // ===================== Services =====================
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {

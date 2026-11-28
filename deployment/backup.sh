@@ -31,4 +31,18 @@ fi
 find "$OUT_DIR" -name 'adhicom-*.dump' -mtime +14 -delete
 find "$OUT_DIR" -name 'uploads-*.tar.gz' -mtime +14 -delete
 
+# --- Hors-site (optionnel, via rclone — voir docs/operations.md) ---
+# RCLONE_REMOTE ex. "adhicom-backup:adhicom" ; RCLONE_CONFIG ex. /root/.config/rclone/rclone.conf
+if [ -n "${RCLONE_REMOTE:-}" ]; then
+  if command -v rclone >/dev/null 2>&1; then
+    echo "[adhicom-backup] Envoi hors-site via rclone → $RCLONE_REMOTE"
+    rclone --config "${RCLONE_CONFIG:-/root/.config/rclone/rclone.conf}" copy "$OUT_DIR" "$RCLONE_REMOTE" --include "adhicom-$STAMP.dump" --include "uploads-$STAMP.tar.gz" --checksum --retries 3
+    # Rétention hors-site : 60 jours
+    rclone --config "${RCLONE_CONFIG:-/root/.config/rclone/rclone.conf}" delete "$RCLONE_REMOTE" --min-age 60d --include "adhicom-*.dump" --include "uploads-*.tar.gz" || true
+    echo "[adhicom-backup] Hors-site OK"
+  else
+    echo "[adhicom-backup] AVERTISSEMENT : RCLONE_REMOTE défini mais rclone absent — sauvegarde locale uniquement" >&2
+  fi
+fi
+
 echo "[adhicom-backup] Terminé : $OUT_DIR"
