@@ -1,6 +1,7 @@
 using Adhicom.Application.Administration;
 using Adhicom.Application.Common;
 using Adhicom.Domain.Administration;
+using Adhicom.Domain.Common;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 

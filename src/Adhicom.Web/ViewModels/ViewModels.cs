@@ -324,6 +324,6 @@ public class SeoSettingsViewModel
 
 public class CategoryListItemViewModel
 {
-    public Adhicom.Domain.Catalog.Category Category { get; set; } = new();
+    public Adhicom.Domain.Catalog.Category Category { get; set; } = new() { Name = string.Empty, Slug = string.Empty };
     public int ProductCount { get; set; }
 }

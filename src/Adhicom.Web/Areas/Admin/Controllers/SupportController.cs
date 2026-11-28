@@ -1,5 +1,6 @@
 using Adhicom.Application.Administration;
 using Adhicom.Application.Common;
+using Adhicom.Domain.Common;
 using Adhicom.Domain.Administration;
 using Adhicom.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;

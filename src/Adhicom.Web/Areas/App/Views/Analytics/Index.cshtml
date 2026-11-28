@@ -28,8 +28,8 @@
 
 <div class="kpi-grid" style="margin-bottom:1.2rem">
     <div class="card-kpi kpi-brand"><div class="kpi-label">Commandes</div><div class="kpi-value">@Model.TotalOrders</div><div class="kpi-sub">@Model.Cancelled annulée(s)</div></div>
-    <div class="card-kpi kpi-accent"><div class="kpi-label">CA encaissé</div><div class="kpi-value">@Ui.Money(Model.RevenueTotal, Model.Store.Currency)</div><div class="kpi-sub">sur la période</div></div>
-    <div class="card-kpi kpi-accent"><div class="kpi-label">Panier moyen</div><div class="kpi-value">@Ui.Money(Model.AverageOrderValue, Model.Store.Currency)</div><div class="kpi-sub">ventes encaissées</div></div>
+    <div class="card-kpi kpi-accent"><div class="kpi-label">CA encaissé</div><div class="kpi-value">@Ui.Money(Model.RevenueTotal, Model.Currency)</div><div class="kpi-sub">sur la période</div></div>
+    <div class="card-kpi kpi-accent"><div class="kpi-label">Panier moyen</div><div class="kpi-value">@Ui.Money(Model.AverageOrderValue, Model.Currency)</div><div class="kpi-sub">ventes encaissées</div></div>
     <div class="card-kpi kpi-brand"><div class="kpi-label">Livrées</div><div class="kpi-value">@Model.Delivered</div><div class="kpi-sub">commandes livrées</div></div>
 </div>
 
@@ -41,10 +41,10 @@
             <tbody>
                 @foreach (var r in Model.Rows.AsEnumerable().Reverse())
                 {
-                    <tr><td>@r.Date.ToString("dd/MM/yyyy")</td><td style="text-align:right">@r.Orders</td><td style="text-align:right">@Ui.Money(r.Revenue, Model.Store.Currency)</td><td style="text-align:right">@r.Delivered</td><td style="text-align:right">@r.Cancelled</td></tr>
+                    <tr><td>@r.Date.ToString("dd/MM/yyyy")</td><td style="text-align:right">@r.Orders</td><td style="text-align:right">@Ui.Money(r.Revenue, Model.Currency)</td><td style="text-align:right">@r.Delivered</td><td style="text-align:right">@r.Cancelled</td></tr>
                 }
             </tbody>
-            <tfoot><tr><th>Total</th><th style="text-align:right">@Model.TotalOrders</th><th style="text-align:right">@Ui.Money(Model.RevenueTotal, Model.Store.Currency)</th><th style="text-align:right">@Model.Delivered</th><th style="text-align:right">@Model.Cancelled</th></tr></tfoot>
+            <tfoot><tr><th>Total</th><th style="text-align:right">@Model.TotalOrders</th><th style="text-align:right">@Ui.Money(Model.RevenueTotal, Model.Currency)</th><th style="text-align:right">@Model.Delivered</th><th style="text-align:right">@Model.Cancelled</th></tr></tfoot>
         </table>
     </div>
 
@@ -61,7 +61,7 @@
                 <tbody>
                     @foreach (var p in Model.TopProducts)
                     {
-                        <tr><td>@p.ProductName</td><td style="text-align:right">@p.QuantitySold</td><td style="text-align:right">@Ui.Money(p.Revenue, Model.Store.Currency)</td></tr>
+                        <tr><td>@p.ProductName</td><td style="text-align:right">@p.QuantitySold</td><td style="text-align:right">@Ui.Money(p.Revenue, Model.Currency)</td></tr>
                     }
                 </tbody>
             </table>

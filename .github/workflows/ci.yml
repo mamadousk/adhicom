@@ -45,7 +45,20 @@ jobs:
         run: dotnet build Adhicom.sln -c Release --no-restore
 
       - name: Unit + Security tests
-        run: dotnet test Adhicom.sln -c Release --no-build --filter "FullyQualifiedName!~IntegrationTests"
+        shell: bash
+        run: |
+          # bash -e (défaut GHA) quitterait le script sur la 1re commande en échec : neutraliser avec || status=$?
+          status=0
+          dotnet test Adhicom.sln -c Release --no-build --filter "FullyQualifiedName!~IntegrationTests" --logger "console;verbosity=detailed" > /tmp/unit-security-tests.log 2>&1 || status=$?
+          if [ "$status" -ne 0 ]; then
+            # Remonte les échecs de tests en annotations ::error:: pour le sandbox (logs bruts inaccessibles).
+            echo "::error::log-size-bytes=$(wc -c < /tmp/unit-security-tests.log)"
+            tail -12 /tmp/unit-security-tests.log | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit "$status"
+          fi
+          cat /tmp/unit-security-tests.log
 
       - name: Integration tests (HTTP réel, PostgreSQL)
         env:

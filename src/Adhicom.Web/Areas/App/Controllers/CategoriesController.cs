@@ -42,6 +42,7 @@ public class CategoriesController : MerchantControllerBase
         {
             StoreId = CurrentStore.Id,
             Name = model.Name,
+            Slug = string.Empty, // généré côté service (création) ; ignoré (édition)
             Description = model.Description,
             DisplayOrder = model.DisplayOrder,
             IsActive = model.IsActive
@@ -61,6 +62,7 @@ public class CategoriesController : MerchantControllerBase
             Id = id,
             StoreId = CurrentStore.Id,
             Name = model.Name,
+            Slug = string.Empty, // généré côté service (création) ; ignoré (édition)
             Description = model.Description,
             DisplayOrder = model.DisplayOrder,
             IsActive = model.IsActive

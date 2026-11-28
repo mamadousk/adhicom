@@ -2,8 +2,8 @@
 @{
     ViewData["Title"] = "Abonnement — Adhicom";
     var sub = Model.Subscription;
-    var grace = sub is not null && sub.Status == Adhicom.Domain.Subscriptions.SubscriptionStatus.Grace;
-    var pastDue = sub is not null && sub.Status == Adhicom.Domain.Subscriptions.SubscriptionStatus.PastDue;
+    var grace = sub is not null && sub.Status == Adhicom.Domain.Common.SubscriptionStatus.Grace;
+    var pastDue = sub is not null && sub.Status == Adhicom.Domain.Common.SubscriptionStatus.PastDue;
     string Pct(int used, int limit) => limit <= 0 ? "0" : Math.Min(100, (int)Math.Round(100.0 * used / limit)).ToString();
 }
 <div class="page-head"><div><p class="breadcrumb"><a href="/app">Tableau de bord</a> / Abonnement</p><h1>Mon abonnement</h1></div><a class="btn btn-outline btn-sm" href="/tarifs">Comparer les plans</a></div>
@@ -27,7 +27,7 @@ else if (pastDue)
             </div>
             <div style="text-align:right">
                 <div style="font-size:1.8rem;font-weight:800;color:var(--brand-700)">@Ui.Money(Model.Plan.MonthlyPrice, Model.Plan.Currency)<span class="small muted" style="font-size:.8rem"> / mois</span></div>
-                @if (sub is not null) { <span class="badge @(sub.Status == Adhicom.Domain.Subscriptions.SubscriptionStatus.Active ? "badge-ok" : "badge-warn")">@Ui.SubscriptionStatus(sub.Status)</span> }
+                @if (sub is not null) { <span class="badge @(sub.Status == Adhicom.Domain.Common.SubscriptionStatus.Active ? "badge-ok" : "badge-warn")">@Ui.SubscriptionStatus(sub.Status)</span> }
                 else { <span class="badge badge-neutral">Plan Gratuit par défaut</span> }
             </div>
         </div>

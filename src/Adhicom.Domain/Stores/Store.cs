@@ -80,7 +80,7 @@ public class StoreMember : AuditableEntity
 /// <summary>Invitation à rejoindre une boutique (lien à token, valable 7 jours).</summary>
 public class StoreInvitation : TenantEntity
 {
-    public Guid StoreId { get; set; }
+    // StoreId est hérité de TenantEntity.
     public Store? Store { get; set; }
     public required string Email { get; set; }          // e-mail invité (normalisé)
     public required string Role { get; set; } = "staff"; // manager | staff
