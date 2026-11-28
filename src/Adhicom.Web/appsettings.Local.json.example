@@ -1,0 +1,5 @@
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5432;Database=adhicom_dev;Username=postgres;Password=VOTRE_MOT_DE_PASSE"
+  }
+}

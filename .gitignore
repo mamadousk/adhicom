@@ -42,3 +42,6 @@ deployment/backups/
 *.dump
 uploads-*.tar.gz
 src/Adhicom.Web/wwwroot/uploads/
+
+# --- Surcharge locale de config (secrets locaux, jamais commitee) ---
+appsettings.Local.json

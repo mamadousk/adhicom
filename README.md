@@ -46,7 +46,19 @@ Le message « Échec de l'initialisation de la base de données » signifie que 
    # déjà créé ? `docker start adhicom-pg`
    ```
 2. **La base `adhicom_dev` existe-t-elle ?** `psql -U postgres -h localhost -c "CREATE DATABASE adhicom_dev;"` (ignorer l'erreur si elle existe).
-3. **La chaîne de connexion** (appsettings.Development.json) correspond à votre PostgreSQL local : `Host=localhost;Port=5432;Database=adhicom_dev;Username=postgres;Password=...`. Sur un poste avec un mot de passe postgres différent, surchargez sans committer de secret : variable d'environnement `ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=adhicom_dev;Username=postgres;Password=VOTRE_MDP"`.
+3. **La chaîne de connexion** (appsettings.Development.json) correspond à votre PostgreSQL local : `Host=localhost;Port=5432;Database=adhicom_dev;Username=postgres;Password=...`.
+
+### Configurer ton mot de passe UNE SEULE FOIS (sans jamais le committer)
+
+`appsettings.Development.json` est **suivi par Git** : n'y mets jamais ton vrai mot de passe. Utilise **`appsettings.Local.json`** (ignoré via `.gitignore`), chargé par défaut s'il existe :
+
+```powershell
+# Une fois pour toutes, dans le dossier du projet :
+Copy-Item src/Adhicom.Web/appsettings.Local.json.example src/Adhicom.Web/appsettings.Local.json
+notepad src/Adhicom.Web/appsettings.Local.json   # remplace VOTRE_MOT_DE_PASSE par ton mot de passe PostgreSQL, enregistre, ferme
+```
+
+C'est tout : `appsettings.Local.json` surcharge la chaîne de connexion, reste sur ton PC et n'apparaîtra jamais sur GitHub. Alternative équivalente : `dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=adhicom_dev;Username=postgres;Password=TON_MDP" --project src/Adhicom.Web` (persiste aussi une fois pour toutes) ou la variable d'environnement `ConnectionStrings__DefaultConnection="..."`.
 4. **Port 5432 déjà pris** par une autre instance ? Changez le port dans la chaîne de connexion ou arrêtez l'autre service.
 
 ## Structure de la solution
