@@ -1,1 +1,5 @@
-@{ Layout = "_Layout"; }
+@inject Microsoft.Extensions.Configuration.IConfiguration Config
+@{
+    Layout = "_Layout";
+    ViewData["FooterLegal"] = Config["Adhicom:LegalLine"];
+}

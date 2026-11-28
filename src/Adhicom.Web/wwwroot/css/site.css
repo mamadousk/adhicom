@@ -177,3 +177,27 @@ table.table{width:100%;border-collapse:collapse;font-size:.9rem}
 .bar-accent{background:var(--accent)}
 .inline-form{display:inline}
 .variant-group{margin:.7rem 0}
+
+/* ===== Reçu imprimable (page confirmation) ===== */
+.receipt { text-align:left;border:1px dashed #9CA3AF;border-radius:8px;padding:1rem;margin:1rem auto 0;max-width:480px;background:#fff;color:#111;font-size:.85rem }
+.no-print { }
+.no-screen { display:none }
+@media print {
+  body * { visibility: hidden; }
+  .receipt, .receipt * { visibility: visible; }
+  .receipt { display:block; position:absolute; top:0; left:0; border:none; max-width:100%; width:100%; padding:0; margin:0 }
+  .no-screen { display:block !important }
+  .no-print { display:none !important }
+  header, footer, nav, aside, .toast { display:none !important }
+}
+/* ===== Suivi de commande (timeline) ===== */
+.tracking-steps { list-style:none;margin:1.2rem 0 0;padding:0;border-left:3px solid #E5E7EB;margin-left:.6rem }
+.tracking-steps li { position:relative;padding:.35rem 0 .35rem 1.6rem;color:#6B7280 }
+.tracking-steps li::before { content:"";position:absolute;left:-9.5px;top:.55rem;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #D1D5DB }
+.tracking-steps li.done { color:#111827 }
+.tracking-steps li.done::before { background:#0F4C3A;border-color:#0F4C3A }
+.tracking-steps li.current { color:#0F4C3A;font-weight:700 }
+.tracking-steps li.current::before { background:#E3A008;border-color:#E3A008 }
+/* ===== Avis (étoiles) ===== */
+.review-stars { color:#D97706;letter-spacing:2px;font-size:1rem }
+.review-item { border-top:1px solid #EEF0EE;padding:.6rem 0 }

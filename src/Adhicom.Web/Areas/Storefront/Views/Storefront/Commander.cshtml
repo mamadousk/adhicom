@@ -15,8 +15,10 @@
         <div class="alert alert-error" role="alert"><strong>Veuillez corriger :</strong><div asp-validation-summary="All"></div></div>
     }
 
-    <form method="post" action="/storefront/@storeSlug/Commander" class="two-col checkout-form" style="padding:0">
+    <div class="two-col checkout-form" style="padding:0">
+    <form id="checkout-form" method="post" action="/storefront/@storeSlug/Commander" style="display:contents">
         @Html.AntiForgeryToken()
+        <input type="hidden" name="CouponCode" value="@Model.CouponCode" />
         <div>
             <div class="card" style="margin-bottom:1rem">
                 <h2 style="font-size:1.05rem;margin-top:0">Vos coordonnées</h2>
@@ -71,18 +73,27 @@
             </fieldset>
         </div>
 
-        <aside class="summary-box">
-            <h2 style="font-size:1rem;margin-top:0">Récapitulatif</h2>
-            @foreach (var line in Model.Lines)
-            {
-                <div class="summary-row"><span>@line.Name @(line.VariantName is null ? "" : $"({line.VariantName})") × @line.Quantity</span><span>@Ui.Money(line.LineTotal, currency)</span></div>
-            }
-            <div class="summary-row"><span>Sous-total</span><span>@Ui.Money(Model.SubTotal, currency)</span></div>
-            <div class="summary-row"><span>Livraison</span><span class="small muted">selon le mode choisi</span></div>
-            <div class="summary-row summary-total"><span>Total estimé</span><span>@Ui.Money(Model.SubTotal, currency)</span></div>
-            @if (Model.DeliveryInfo is not null) { <p class="small muted" style="margin:.4rem 0 0">🚚 @Model.DeliveryInfo</p> }
-            <button class="cart-btn" type="submit" style="width:100%;justify-content:center;font-size:1rem;padding:.8rem;margin-top:.8rem">✅ Confirmer la commande</button>
-            <p class="small muted" style="margin-top:.5rem;text-align:center">En commandant, vous acceptez nos conditions. Le commerçant confirme la commande et le paiement.</p>
-        </aside>
     </form>
+    <aside class="summary-box">
+        <h2 style="font-size:1rem;margin-top:0">Récapitulatif</h2>
+        @foreach (var line in Model.Lines)
+        {
+            <div class="summary-row"><span>@line.Name @(line.VariantName is null ? "" : $"({line.VariantName})") × @line.Quantity</span><span>@Ui.Money(line.LineTotal, currency)</span></div>
+        }
+        <div class="summary-row"><span>Sous-total</span><span>@Ui.Money(Model.SubTotal, currency)</span></div>
+        @if (Model.CouponDiscountPreview > 0)
+        {
+            <div class="summary-row"><span>Remise <strong>@Model.CouponCode</strong></span><span style="color:#047857">−@Ui.Money(Model.CouponDiscountPreview, currency)</span></div>
+        }
+        <form method="get" action="/storefront/@storeSlug/Commander" class="coupon-form" style="display:flex;gap:.4rem;margin:.5rem 0 .15rem">
+            <input type="text" name="coupon" value="@Model.CouponCode" maxlength="40" placeholder="Code promo" aria-label="Code promo" style="flex:1;text-transform:uppercase" />
+            <button type="submit" class="btn btn-ghost btn-sm" style="white-space:nowrap">Appliquer</button>
+        </form>
+        @if (Model.CouponPreviewError is not null) { <p class="small" style="color:#B91C1C;margin:.15rem 0 0">@Model.CouponPreviewError</p> }
+        <div class="summary-row"><span>Livraison</span><span class="small muted">selon le mode choisi</span></div>
+        <div class="summary-row summary-total"><span>Total estimé</span><span>@Ui.Money(Model.SubTotal - Model.CouponDiscountPreview, currency)</span></div>
+        @if (Model.DeliveryInfo is not null) { <p class="small muted" style="margin:.4rem 0 0">🚚 @Model.DeliveryInfo</p> }
+        <button type="submit" form="checkout-form" class="cart-btn" style="width:100%;justify-content:center;font-size:1rem;padding:.8rem;margin-top:.8rem">✅ Confirmer la commande</button>
+        <p class="small muted" style="margin-top:.5rem;text-align:center">En commandant, vous acceptez nos conditions. Le commerçant confirme la commande et le paiement.</p>
+    </aside>
 </div>

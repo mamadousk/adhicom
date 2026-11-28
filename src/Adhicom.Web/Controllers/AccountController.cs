@@ -33,6 +33,7 @@ public class AccountController : Controller
 
     [HttpPost("/account/login")]
     [ValidateAntiForgeryToken]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("public-forms")]
     public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
     {
         if (!ModelState.IsValid) return View(model);
@@ -45,6 +46,11 @@ public class AccountController : Controller
         }
 
         var result = await _signInManager.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, lockoutOnFailure: true);
+        if (result.RequiresTwoFactor)
+        {
+            ViewData["ReturnUrl"] = returnUrl;
+            return RedirectToAction(nameof(LoginWith2fa), new { returnUrl });
+        }
         if (result.Succeeded)
         {
             _logger.LogInformation("Connexion réussie pour {Email}", model.Email);
@@ -71,6 +77,7 @@ public class AccountController : Controller
 
     [HttpPost("/account/register")]
     [ValidateAntiForgeryToken]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("public-forms")]
     public async Task<IActionResult> Register(RegisterViewModel model, string? returnUrl = null)
     {
         if (!ModelState.IsValid) return View(model);
@@ -103,6 +110,13 @@ public class AccountController : Controller
             await _userManager.AddToRoleAsync(user, AppRoles.Merchant);
 
         await _signInManager.SignInAsync(user, isPersistent: false);
+        try
+        {
+            await _email.SendAsync(model.Email, "Bienvenue sur Adhicom 🎉",
+                $"Bonjour {model.FirstName},\n\nBienvenue sur Adhicom !\n\nÉtape 1 : créez votre boutique sur https://adhicom.com/app/stores/create (sous-domaine gratuit {(model.Email.Split('@')[0])}.adhicom.com au choix).\nÉtape 2 : ajoutez vos produits et vos moyens de paiement (paiement à la livraison disponible dès le premier jour).\nÉtape 3 : partagez votre lien boutique et recevez vos premières commandes.\n\nBesoin d'aide ? support@adhicom.com\n\n— L'équipe Adhicom (Adhil & Co)");
+        }
+        catch (Exception ex) { _logger.LogWarning(ex, "E-mail de bienvenue non envoyé à {Email}", model.Email); }
+
         await _notifications.NotifyAsync(Guid.Parse(user.Id), null, "welcome", "Bienvenue sur Adhicom 🎉",
             "Votre compte est créé. Créez maintenant votre boutique en quelques minutes.", "/app/stores/create");
 
@@ -124,6 +138,7 @@ public class AccountController : Controller
 
     [HttpPost("/account/forgot-password")]
     [ValidateAntiForgeryToken]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("public-forms")]
     public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
     {
         if (!ModelState.IsValid) return View(model);
@@ -149,6 +164,7 @@ public class AccountController : Controller
 
     [HttpPost("/account/reset-password")]
     [ValidateAntiForgeryToken]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("public-forms")]
     public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
     {
         if (!ModelState.IsValid) return View(model);
@@ -162,6 +178,108 @@ public class AccountController : Controller
         foreach (var error in result.Errors) ModelState.AddModelError(string.Empty, error.Description);
         return View(model);
     }
+
+    // ===================== 2FA (TOTP) =====================
+    [HttpGet("/account/login-2fa")]
+    public IActionResult LoginWith2fa(string? returnUrl = null)
+    {
+        ViewData["ReturnUrl"] = returnUrl;
+        return View(new TwoFactorLoginViewModel());
+    }
+
+    [HttpPost("/account/login-2fa")]
+    [ValidateAntiForgeryToken]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("public-forms")]
+    public async Task<IActionResult> LoginWith2fa(TwoFactorLoginViewModel model, string? returnUrl = null)
+    {
+        if (!ModelState.IsValid) return View(model);
+        var code = (model.Code ?? string.Empty).Replace(" ", string.Empty).Replace("-", string.Empty);
+        var result = await _signInManager.TwoFactorAuthenticatorSignInAsync(code, isPersistent: model.RememberMe, rememberClient: model.RememberMe);
+        if (result.Succeeded)
+        {
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) return LocalRedirect(returnUrl);
+            return Redirect("/app");
+        }
+        if (result.IsLockedOut) { ModelState.AddModelError(string.Empty, "Compte verrouillé. Réessayez dans 10 minutes."); return View(model); }
+        ModelState.AddModelError(nameof(model.Code), "Code invalide. Vérifiez votre application authenticator (heure du téléphone) puis réessayez.");
+        return View(model);
+    }
+
+    // NB : [AllowAnonymous] est au niveau classe — on vérifie explicitement l'authentification ici
+    [HttpGet("/account/twofactor")]
+    public async Task<IActionResult> TwoFactor()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null) return Redirect("/account/login");
+
+        ViewData["Enabled"] = user.TwoFactorEnabled;
+        if (!user.TwoFactorEnabled)
+        {
+            var key = await _userManager.GetAuthenticatorKeyAsync(user);
+            if (key is null) key = await _userManager.GenerateAuthenticatorKeyAsync(user);
+            ViewData["AuthenticatorKey"] = key;
+            ViewData["AuthenticatorKeyFormatted"] = FormatAuthenticatorKey(key);
+            ViewData["Otpauth"] = $"otpauth://totp/Adhicom:{Uri.EscapeDataString(user.Email ?? "user")}?secret={key}&issuer=Adhicom&digits=6&period=30";
+        }
+        if (TempData["RecoveryCodes"] is string packed && packed.Length > 0)
+            ViewData["RecoveryCodes"] = packed.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        return View();
+    }
+
+    [HttpPost("/account/twofactor/enable")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> TwoFactorEnable(string code)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null) return Redirect("/account/login");
+        var ok = await _userManager.VerifyTwoFactorTokenAsync(user, TokenOptions.DefaultAuthenticatorProvider,
+            (code ?? string.Empty).Replace(" ", string.Empty).Replace("-", string.Empty));
+        if (!ok)
+        {
+            TempData["Toast"] = "Code invalide — synchronisez l'heure de votre téléphone et réessayez.";
+            TempData["ToastType"] = "error";
+            return Redirect("/account/twofactor");
+        }
+        await _userManager.SetTwoFactorEnabledAsync(user, true);
+        var codes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10);
+        if (codes is not null) TempData["RecoveryCodes"] = string.Join('\n', codes);
+        TempData["Toast"] = "Double authentification activée 🎉";
+        return Redirect("/account/twofactor");
+    }
+
+    [HttpPost("/account/twofactor/disable")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> TwoFactorDisable(string code)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null) return Redirect("/account/login");
+        var ok = await _userManager.VerifyTwoFactorTokenAsync(user, TokenOptions.DefaultAuthenticatorProvider,
+            (code ?? string.Empty).Replace(" ", string.Empty).Replace("-", string.Empty));
+        if (!ok)
+        {
+            TempData["Toast"] = "Code invalide — la 2FA reste active.";
+            TempData["ToastType"] = "error";
+            return Redirect("/account/twofactor");
+        }
+        await _userManager.SetTwoFactorEnabledAsync(user, false);
+        await _userManager.ResetAuthenticatorKeyAsync(user);
+        TempData["Toast"] = "Double authentification désactivée.";
+        return Redirect("/account/twofactor");
+    }
+
+    [HttpPost("/account/twofactor/recovery-codes")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> TwoFactorRecoveryCodes()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null) return Redirect("/account/login");
+        var codes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10);
+        if (codes is not null) TempData["RecoveryCodes"] = string.Join('\n', codes);
+        return Redirect("/account/twofactor");
+    }
+
+    private static string FormatAuthenticatorKey(string key) =>
+        string.Join(' ', Enumerable.Range(0, (key.Length + 3) / 4).Select(i => key.Substring(i * 4, Math.Min(4, key.Length - i * 4))));
 
     [HttpGet("/account/access-denied")]
     public IActionResult AccessDenied() => View();

@@ -41,6 +41,8 @@
         <a class="sidebar-link @Active("/app/products")" href="/app/products">📦 Produits</a>
         <a class="sidebar-link @Active("/app/categories")" href="/app/categories">🏷️ Catégories</a>
         <a class="sidebar-link @Active("/app/customers")" href="/app/customers">👥 Clients</a>
+        <a class="sidebar-link @Active("/app/coupons")" href="/app/coupons">🎟️ Codes promo</a>
+        <a class="sidebar-link @Active("/app/reviews")" href="/app/reviews">⭐ Avis clients</a>
 
         <div class="sidebar-section">Votre boutique</div>
         <a class="sidebar-link @Active("/app/settings")" href="/app/settings">🎨 Apparence &amp; profil</a>
@@ -58,6 +60,7 @@
         <a class="sidebar-link @Active("/app/notifications")" href="/app/notifications">🔔 Notifications @if (unread > 0) { <span class="count">@unread</span> }</a>
 
         <div style="margin-top:auto;padding-top:1.2rem">
+            <a class="sidebar-link" href="/account/twofactor">🔐 Sécurité (2FA)</a>
             <form method="post" action="/account/logout">@Html.AntiForgeryToken()<button class="sidebar-link" type="submit" style="width:100%;text-align:left;background:none;border:none;cursor:pointer">🚪 Se déconnecter</button></form>
         </div>
     </aside>

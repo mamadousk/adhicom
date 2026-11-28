@@ -1,0 +1,47 @@
+@model List<Adhicom.Domain.Catalog.ProductReview>
+@{
+    ViewData["Title"] = "Avis clients — Adhicom";
+    var pending = Model.Count(r => r.Status == Adhicom.Domain.Catalog.ReviewStatus.Pending);
+}
+<div class="page-head">
+    <div>
+        <h1 style="margin:0">⭐ Avis clients</h1>
+        <p class="muted small" style="margin:.2rem 0 0">Les avis sont publiés sur vos fiches produit après validation. @(pending > 0 ? $"{pending} en attente de modération." : "")</p>
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="empty-state card"><p>Aucun avis pour le moment. Ils apparaîtront ici après les premières livraisons.</p></div>
+}
+else
+{
+    <div class="card" style="overflow:auto">
+        <table class="table" style="width:100%;font-size:.9rem">
+            <thead><tr><th>Produit</th><th>Note</th><th>Client</th><th>Commentaire</th><th>Statut</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td><strong>@(r.Product?.Name ?? "Produit supprimé")</strong><br /><span class="small muted">@r.CreatedAtUtc.ToString("dd/MM/yyyy")</span></td>
+                        <td class="review-stars">@string.Concat(Enumerable.Repeat("★", Math.Clamp(r.Rating, 1, 5)))@string.Concat(Enumerable.Repeat("☆", 5 - Math.Clamp(r.Rating, 1, 5)))</td>
+                        <td>@r.CustomerName</td>
+                        <td style="max-width:340px">@(string.IsNullOrWhiteSpace(r.Comment) ? "—" : r.Comment)</td>
+                        <td>@(r.Status switch { Adhicom.Domain.Catalog.ReviewStatus.Pending => Html.Raw("<span class=\"badge badge-warn\">En attente</span>"), Adhicom.Domain.Catalog.ReviewStatus.Approved => Html.Raw("<span class=\"badge badge-ok\">Publié</span>"), _ => Html.Raw("<span class=\"badge\">Rejeté</span>") })</td>
+                        <td style="white-space:nowrap">
+                            @if (r.Status != Adhicom.Domain.Catalog.ReviewStatus.Approved)
+                            {
+                                <form method="post" action="/app/reviews/approve/@r.Id" style="display:inline">@Html.AntiForgeryToken()<button class="btn btn-ghost btn-sm" type="submit" style="color:#047857">Approuver</button></form>
+                            }
+                            @if (r.Status != Adhicom.Domain.Catalog.ReviewStatus.Rejected)
+                            {
+                                <form method="post" action="/app/reviews/reject/@r.Id" style="display:inline">@Html.AntiForgeryToken()<button class="btn btn-ghost btn-sm" type="submit">Rejeter</button></form>
+                            }
+                            <form method="post" action="/app/reviews/delete/@r.Id" style="display:inline" data-confirm="Supprimer cet avis ?">@Html.AntiForgeryToken()<button class="btn btn-ghost btn-sm" type="submit" style="color:#B91C1C">Supprimer</button></form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

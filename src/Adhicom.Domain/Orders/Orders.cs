@@ -34,6 +34,7 @@ public class Order : TenantEntity
     public string? CustomerAddress { get; set; }       // Adresse ou point de livraison
     public string? CustomerInstructions { get; set; }
 
+    public string? CouponCode { get; set; }              // Code de réduction appliqué (instantané)
     public decimal SubTotal { get; set; }
     public decimal DiscountTotal { get; set; }
     public decimal ShippingFee { get; set; }

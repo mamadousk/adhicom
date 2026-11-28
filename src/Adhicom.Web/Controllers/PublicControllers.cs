@@ -53,6 +53,7 @@ public class ContactController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("public-forms")]
     public async Task<IActionResult> Index(ContactViewModel model, CancellationToken ct)
     {
         if (!ModelState.IsValid) return View(model);

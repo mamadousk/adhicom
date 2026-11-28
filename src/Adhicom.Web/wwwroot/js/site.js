@@ -112,3 +112,8 @@ document.querySelectorAll('.gallery-thumb').forEach(function (thumb) {
 document.querySelectorAll('img.logo-img, img.banner-img, img.lazy-img').forEach(function (img) {
   img.addEventListener('error', function () { img.style.display = 'none'; });
 });
+
+// Impression du reçu (page confirmation) — CSP : aucun handler inline
+document.querySelectorAll('[data-print]').forEach(function (btn) {
+  btn.addEventListener('click', function () { window.print(); });
+});

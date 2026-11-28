@@ -316,11 +316,8 @@ public class SeoSettingsViewModel
     public int LowStockThreshold { get; set; } = 5;
 }
 
-namespace Adhicom.Web.ViewModels
+public class CategoryListItemViewModel
 {
-    public class CategoryListItemViewModel
-    {
-        public Adhicom.Domain.Catalog.Category Category { get; set; } = new();
-        public int ProductCount { get; set; }
-    }
+    public Adhicom.Domain.Catalog.Category Category { get; set; } = new();
+    public int ProductCount { get; set; }
 }
