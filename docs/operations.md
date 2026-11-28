@@ -38,7 +38,7 @@ rclone config create adhicom-backup s3 \
   --non-interactive
 # Chiffrage au repos (optionnel mais conseillé)
 rclone config create adhicom-backup-crypt crypt remote=adhicom-backup:adhicom \
-  password="<mot de passe long>" password2="<salt>"
+  password=VOTRE_MOT_DE_PASSE_LONG password2=VOTRE_SALT
 
 # .env
 RCLONE_REMOTE=adhicom-backup-crypt:path
