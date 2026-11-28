@@ -363,3 +363,21 @@ public class TwoFactorLoginViewModel
 
     public bool RememberMe { get; set; }
 }
+
+public class AnalyticsViewModel
+{
+    public Adhicom.Domain.Stores.Store Store { get; set; } = null!;
+    public DateOnly From { get; set; }
+    public DateOnly To { get; set; }
+    public int Days { get; set; }
+    public bool AdvancedUnlocked { get; set; }
+    public bool ExportUnlocked { get; set; }
+    public string PlanName { get; set; } = "";
+    public int TotalOrders { get; set; }
+    public decimal RevenueTotal { get; set; }
+    public decimal AverageOrderValue { get; set; }
+    public int Delivered { get; set; }
+    public int Cancelled { get; set; }
+    public List<Adhicom.Application.Stats.SalesReportRow> Rows { get; set; } = new();
+    public List<Adhicom.Application.Stats.TopProductDto> TopProducts { get; set; } = new();
+}

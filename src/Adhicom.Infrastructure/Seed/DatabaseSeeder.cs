@@ -83,10 +83,10 @@ public static class DatabaseSeeder
                     Features = new List<PlanFeature> { F("1 boutique", 1), F("100 produits", 2), F("1 Go d'espace images", 3), F("Export CSV des clients", 4), F("Support prioritaire", 5) } },
             new() { Key = "pro", Name = "Pro", Description = "Pour les boutiques en croissance : plus de produits, plusieurs boutiques.", MonthlyPrice = 24.99m, SortOrder = 3,
                     MaxStores = 3, MaxProducts = 1000, MaxUsers = 3, MaxStorageMb = 10240, AllowPremiumThemes = true, AllowAdvancedAnalytics = true, AllowMarketing = true, AllowCoupons = true, AllowExports = true,
-                    Features = new List<PlanFeature> { F("3 boutiques", 1), F("1 000 produits", 2), F("Thèmes premium", 3), F("Statistiques avancées", 4), F("Promotions et codes (bientôt)", 5), F("10 Go d'espace", 6) } },
+                    Features = new List<PlanFeature> { F("3 boutiques", 1), F("1 000 produits", 2), F("Thèmes premium", 3), F("Statistiques avancées", 4), F("Codes promo et avis clients", 5), F("Analytique avancée (30/90 j)", 6), F("10 Go d'espace", 7) } },
             new() { Key = "business", Name = "Business", Description = "Pour les entreprises et distributeurs multi-boutiques.", MonthlyPrice = 49.99m, SortOrder = 4,
                     MaxStores = 10, MaxProducts = 100000, MaxUsers = 10, MaxStorageMb = 51200, AllowPremiumThemes = true, AllowAdvancedAnalytics = true, AllowMarketing = true, AllowCoupons = true, AllowExports = true, AllowCustomDomain = true,
-                    Features = new List<PlanFeature> { F("10 boutiques", 1), F("Produits illimités", 2), F("Domaine personnalisé (bientôt)", 3), F("Analytique avancée", 4), F("50 Go d'espace", 5), F("ACCOMPAGNEMENT dédié", 6) } },
+                    Features = new List<PlanFeature> { F("10 boutiques", 1), F("Produits illimités", 2), F("Domaine personnalisé", 3), F("Analytique avancée (30/90 j)", 4), F("50 Go d'espace", 5), F("ACCOMPAGNEMENT dédié", 6) } },
         };
         db.Plans.AddRange(plans);
         await db.SaveChangesAsync(ct);

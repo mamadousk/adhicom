@@ -24,6 +24,9 @@ public class CouponsController : MerchantControllerBase
     public async Task<IActionResult> Index(CancellationToken ct)
     {
         if (CurrentStore is null) return Redirect("/app/stores/create");
+        var plan = await Limits.GetEffectivePlanAsync(CurrentUserId, ct);
+        ViewData["PlanLocked"] = !plan.AllowCoupons;
+        ViewData["PlanName"] = plan.Name;
         var coupons = await _db.Coupons.Where(c => c.StoreId == CurrentStore.Id)
             .OrderByDescending(c => c.IsActive).ThenByDescending(c => c.CreatedAtUtc)
             .ToListAsync(ct);
@@ -36,6 +39,12 @@ public class CouponsController : MerchantControllerBase
         decimal? minSubtotal, DateTime? startsAt, DateTime? expiresAt, int? maxUses, CancellationToken ct)
     {
         if (CurrentStore is null) return Redirect("/app/stores/create");
+        if (!await Limits.CanUseCouponsAsync(CurrentUserId, ct))
+        {
+            TempData["Toast"] = "Les codes promo sont réservés aux plans Pro et Business. Passez à une formule supérieure pour les utiliser.";
+            TempData["ToastType"] = "error";
+            return Redirect("/app/coupons");
+        }
 
         var normalized = (code ?? string.Empty).Trim().ToUpperInvariant();
         var errors = new List<string>();
@@ -84,6 +93,12 @@ public class CouponsController : MerchantControllerBase
     public async Task<IActionResult> Toggle(Guid id, CancellationToken ct)
     {
         if (CurrentStore is null) return Redirect("/app/stores/create");
+        if (!await Limits.CanUseCouponsAsync(CurrentUserId, ct))
+        {
+            TempData["Toast"] = "Les codes promo sont réservés aux plans Pro et Business.";
+            TempData["ToastType"] = "error";
+            return Redirect("/app/coupons");
+        }
         var coupon = await _db.Coupons.FirstOrDefaultAsync(c => c.StoreId == CurrentStore.Id && c.Id == id, ct);
         if (coupon is null) return NotFound();
         coupon.IsActive = !coupon.IsActive;
@@ -98,6 +113,12 @@ public class CouponsController : MerchantControllerBase
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
         if (CurrentStore is null) return Redirect("/app/stores/create");
+        if (!await Limits.CanUseCouponsAsync(CurrentUserId, ct))
+        {
+            TempData["Toast"] = "Les codes promo sont réservés aux plans Pro et Business.";
+            TempData["ToastType"] = "error";
+            return Redirect("/app/coupons");
+        }
         var coupon = await _db.Coupons.FirstOrDefaultAsync(c => c.StoreId == CurrentStore.Id && c.Id == id, ct);
         if (coupon is null) return NotFound();
         if (coupon.UsedCount > 0)

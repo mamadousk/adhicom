@@ -119,6 +119,8 @@
     </aside>
 </div>
 
+@if (ViewData["ReviewsAllowed"] is not bool revOk || revOk)
+{
 <section id="avis" style="max-width:1180px;margin:0 auto 1.5rem;padding:0 1.1rem">
     <h2 style="font-size:1.1rem;color:var(--shop-primary)">Avis clients @(ViewData["ReviewCount"] is int rc && rc > 0 ? $"({rc})" : "")</h2>
     @{
@@ -161,6 +163,7 @@
         <p class="small muted" style="margin:.35rem 0 0">Modération : les avis sont publiés après validation par la boutique.</p>
     </form>
 </section>
+}
 
 @if (related.Count > 0)
 {

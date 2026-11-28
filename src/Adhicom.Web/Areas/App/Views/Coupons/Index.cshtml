@@ -2,6 +2,13 @@
 @{
     ViewData["Title"] = "Codes promo — Adhicom";
 }
+@if (ViewData["PlanLocked"] is bool locked && locked)
+{
+    <div class="card" style="border-left:4px solid var(--accent);margin-bottom:1rem;background:#FFFBEB">
+        <strong>🔒 Fonctionnalité Pro</strong>
+        <p class="small muted" style="margin:.35rem 0 0">Votre plan @ViewData["PlanName"] n'inclut pas les codes promo. <a href="/app/subscription" style="color:var(--green-800);font-weight:600">Passer au plan Pro →</a></p>
+    </div>
+}
 <div class="page-head">
     <div>
         <h1 style="margin:0">🎟️ Codes promo</h1>

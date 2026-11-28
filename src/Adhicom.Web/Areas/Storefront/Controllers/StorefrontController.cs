@@ -1,5 +1,6 @@
 using Adhicom.Application.Common;
 using Adhicom.Application.Orders;
+using Adhicom.Application.Subscriptions;
 using Adhicom.Domain.Catalog;
 using Adhicom.Domain.Marketing;
 using Adhicom.Domain.Common;
@@ -29,9 +30,10 @@ public class StorefrontController : Controller
     private readonly ITenantContext _tenant;
     private readonly ICartService _cart;
     private readonly IOrderService _orders;
+    private readonly ISubscriptionLimitService _limits;
 
-    public StorefrontController(AdhicomDbContext db, ITenantContext tenant, ICartService cart, IOrderService orders)
-        => (_db, _tenant, _cart, _orders) = (db, tenant, cart, orders);
+    public StorefrontController(AdhicomDbContext db, ITenantContext tenant, ICartService cart, IOrderService orders, ISubscriptionLimitService limits)
+        => (_db, _tenant, _cart, _orders, _limits) = (db, tenant, cart, orders, limits);
 
     // ===================== Résolution boutique =====================
     private async Task<Store?> ResolveStoreAsync(string slug)
@@ -129,12 +131,17 @@ public class StorefrontController : Controller
             .Where(p => p.StoreId == store.Id && p.Status == ProductStatus.Active && p.Id != product.Id && p.CategoryId == product.CategoryId)
             .OrderByDescending(p => p.CreatedAtUtc).Take(4).ToListAsync();
 
-        var approvedReviews = await _db.ProductReviews.AsNoTracking()
-            .Where(r => r.StoreId == store.Id && r.ProductId == product.Id && r.Status == Domain.Catalog.ReviewStatus.Approved)
-            .OrderByDescending(r => r.CreatedAtUtc).Take(20).ToListAsync();
-        ViewData["Reviews"] = approvedReviews;
-        ViewData["ReviewAvg"] = approvedReviews.Count > 0 ? approvedReviews.Average(r => (double)r.Rating) : (double?)null;
-        ViewData["ReviewCount"] = approvedReviews.Count;
+        var reviewsAllowed = await _limits.CanUseReviewsAsync(store.OwnerId);
+        ViewData["ReviewsAllowed"] = reviewsAllowed;
+        if (reviewsAllowed)
+        {
+            var approvedReviews = await _db.ProductReviews.AsNoTracking()
+                .Where(r => r.StoreId == store.Id && r.ProductId == product.Id && r.Status == Domain.Catalog.ReviewStatus.Approved)
+                .OrderByDescending(r => r.CreatedAtUtc).Take(20).ToListAsync();
+            ViewData["Reviews"] = approvedReviews;
+            ViewData["ReviewAvg"] = approvedReviews.Count > 0 ? approvedReviews.Average(r => (double)r.Rating) : (double?)null;
+            ViewData["ReviewCount"] = approvedReviews.Count;
+        }
 
         var token = GetCartToken(store.Id);
         await SetCartCountAsync(store.Id, token);
@@ -167,6 +174,11 @@ public class StorefrontController : Controller
     {
         var store = await ResolveStoreAsync(storeSlug);
         if (store is null) { Response.StatusCode = StatusCodes.Status404NotFound; return View("StoreNotFound"); }
+        if (!await _limits.CanUseReviewsAsync(store.OwnerId))
+        {
+            TempData["Toast"] = "Cette boutique n'accepte pas les avis pour le moment.";
+            return Redirect($"/storefront/{store.Slug}");
+        }
         var product = await _db.Products.AsNoTracking().FirstOrDefaultAsync(pr => pr.StoreId == store.Id && pr.Id == form.ProductId && pr.Status == ProductStatus.Active);
         if (product is null) { Response.StatusCode = StatusCodes.Status404NotFound; return View("StoreNotFound"); }
 

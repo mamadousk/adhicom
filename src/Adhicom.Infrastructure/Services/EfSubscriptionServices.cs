@@ -67,6 +67,10 @@ public sealed class SubscriptionLimitService : ISubscriptionLimitService
     public async Task<bool> CanUsePremiumThemesAsync(Guid userId, CancellationToken ct = default) => (await GetEffectivePlanAsync(userId, ct)).AllowPremiumThemes;
     public async Task<bool> CanExportCustomersAsync(Guid userId, CancellationToken ct = default) => (await GetEffectivePlanAsync(userId, ct)).AllowExports;
     public async Task<bool> CanAccessAdvancedAnalyticsAsync(Guid userId, CancellationToken ct = default) => (await GetEffectivePlanAsync(userId, ct)).AllowAdvancedAnalytics;
+    // Remises & avis : plan Pro+ (écosystème marketing). Domaine custom : Business.
+    public async Task<bool> CanUseCouponsAsync(Guid userId, CancellationToken ct = default) => (await GetEffectivePlanAsync(userId, ct)).AllowCoupons;
+    public async Task<bool> CanUseReviewsAsync(Guid userId, CancellationToken ct = default) => (await GetEffectivePlanAsync(userId, ct)).AllowMarketing;
+    public async Task<bool> CanAccessCustomDomainAsync(Guid userId, CancellationToken ct = default) => (await GetEffectivePlanAsync(userId, ct)).AllowCustomDomain;
 }
 
 public sealed class SubscriptionMaintenanceService : ISubscriptionMaintenanceService

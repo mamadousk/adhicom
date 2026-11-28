@@ -9,7 +9,11 @@ public record MerchantDashboardDto(
     int OutOfStockCount,
     int CustomersCount,
     IReadOnlyList<Domain.Orders.Order> RecentOrders,
-    IReadOnlyList<SalesPoint> SalesLast14Days);
+    IReadOnlyList<SalesPoint> SalesLast14Days,
+    decimal AverageOrderValue30d = 0m,
+    IReadOnlyList<TopProductDto>? TopProducts = null);
+
+public record TopProductDto(string ProductName, int QuantitySold, decimal Revenue);
 
 public record SalesPoint(DateOnly Date, int Orders, decimal Revenue);
 
