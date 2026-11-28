@@ -183,6 +183,14 @@ using (var scope = app.Services.CreateScope())
         var tenant = services.GetRequiredService<ITenantContext>();
         await DatabaseSeeder.SeedAsync(db, userManager, roleManager, app.Configuration, tenant, logger);
     }
+    catch (Npgsql.NpgsqlException ex)
+    {
+        // Message actionnable : la cause la plus fréquente en local est « PostgreSQL non démarré sur 127.0.0.1:5432 ».
+        logger.LogCritical(
+            "Échec de connexion à PostgreSQL ({Message}). Vérifications : 1) Le serveur PostgreSQL est-il démarré ? Sur Windows : services.msc -> postgresql-x64-*, ou Docker Desktop : docker run --name adhicom-pg -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=adhicom_dev -p 5432:5432 -d postgres:17-alpine (voir README, Démarrage rapide). 2) ConnectionStrings:DefaultConnection pointe bien sur le bon hôte/port/utilisateur/base. 3) La base adhicom_dev existe (psql : CREATE DATABASE adhicom_dev;). Chaîne active : {ConnectionString}",
+            ex.Message, builder.Configuration.GetConnectionString("DefaultConnection"));
+        throw;
+    }
     catch (Exception ex)
     {
         logger.LogCritical(ex, "Échec de l'initialisation de la base de données. Vérifiez la chaîne de connexion et que PostgreSQL est démarré.");

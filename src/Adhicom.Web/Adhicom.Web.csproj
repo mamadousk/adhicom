@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>Adhicom.Web</AssemblyName>
     <RootNamespace>Adhicom.Web</RootNamespace>
+    <UserSecretsId>adhicom-local-dev-secrets</UserSecretsId>
     <Description>Présentation Adhicom : site public, back-office commerçant, administration et boutiques publiques.</Description>
   </PropertyGroup>
 
