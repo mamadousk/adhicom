@@ -35,7 +35,7 @@ public static class ReceiptPdf
                     row.RelativeItem().Column(col =>
                     {
                         col.Item().Text(store.Name).FontSize(15).SemiBold().FontColor(Colors.Green.Darken4);
-                        col.Item().Text("ADHICOM").FontSize(6.5f).FontColor(Colors.Grey.Medium).LetterSpacing(0.6f);
+                        col.Item().Text("ADHICOM").FontSize(6.5f).FontColor(Colors.Grey.Medium);
                         if (!string.IsNullOrWhiteSpace(store.Address) || !string.IsNullOrWhiteSpace(store.City))
                             col.Item().Text($"{store.Address}{(store.City is null ? "" : $", {store.City}")}").FontSize(7.5f);
                         if (!string.IsNullOrWhiteSpace(settings?.ContactPhone))
@@ -52,10 +52,10 @@ public static class ReceiptPdf
                 page.Content().Column(col =>
                 {
                     col.Spacing(8);
-                    col.Item().PaddingVertical(2).LineHorizontal(0.7f).LineColor(Colors.Grey.Lighten2);
+                    col.Item().Height(1).BorderBottom(0.7f).BorderColor(Colors.Grey.Lighten2);
                     col.Item().Column(c =>
                     {
-                        c.Item().Text("CLIENT").FontSize(6.5f).FontColor(Colors.Grey.Medium).LetterSpacing(0.5f);
+                        c.Item().Text("CLIENT").FontSize(6.5f).FontColor(Colors.Grey.Medium);
                         c.Item().Text(order.CustomerName).SemiBold();
                         c.Item().Text($"Tél : {order.CustomerPhone}");
                         if (!string.IsNullOrWhiteSpace(order.CustomerCity) || !string.IsNullOrWhiteSpace(order.CustomerAddress))
@@ -98,7 +98,7 @@ public static class ReceiptPdf
                         c.Item().Text($"Paiement : {order.PaymentMethod}").FontSize(7f).FontColor(Colors.Grey.Medium);
                     });
 
-                    col.Item().PaddingVertical(4).LineHorizontal(0.4f).LineColor(Colors.Grey.Lighten2);
+                    col.Item().Height(1).BorderBottom(0.4f).BorderColor(Colors.Grey.Lighten2);
                     col.Item().Text("Merci pour votre confiance !").FontSize(8.5f).Italic().AlignCenter();
                 });
 
