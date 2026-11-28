@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace Adhicom.Web.Infrastructure;
 
@@ -108,8 +109,14 @@ public sealed class HostResolutionMiddleware
     {
         string? slug = null;
         var cacheKey = $"custom-domain:{host}";
-        if (_cache is not null && _cache.TryGetValue(cacheKey, out string? cached)) slug = cached;
-        else
+        var cacheHit = false;
+        // Sentinelle « domaine inconnu » : "" (IMemoryCache interdit les valeurs null) — évite de re-interroger la base 60 s.
+        if (_cache is not null && _cache.TryGetValue(cacheKey, out object? cachedObj) && cachedObj is string cachedSlug)
+        {
+            cacheHit = true;
+            slug = cachedSlug.Length == 0 ? null : cachedSlug;
+        }
+        if (!cacheHit)
         {
             try
             {
@@ -118,10 +125,10 @@ public sealed class HostResolutionMiddleware
                 var domain = await db.StoreDomains.AsNoTracking().FirstOrDefaultAsync(d => d.Domain == host && d.IsCustom && d.IsVerified);
                 if (domain is not null)
                 {
-                    var store = await db.Stores.AsNoTracking().FirstOrDefaultAsync(st => st.Id == domain.StoreId && st.Status == Domain.Stores.StoreStatus.Active);
+                    var store = await db.Stores.AsNoTracking().FirstOrDefaultAsync(st => st.Id == domain.StoreId && st.Status == Adhicom.Domain.Common.StoreStatus.Active);
                     slug = store?.Slug;
                 }
-                if (_cache is not null) _cache.Set(cacheKey, slug, TimeSpan.FromSeconds(60));
+                if (_cache is not null) _cache.Set(cacheKey, slug ?? string.Empty, TimeSpan.FromSeconds(60));
             }
             catch (Exception ex)
             {

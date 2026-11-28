@@ -218,7 +218,7 @@ public class AccountController : Controller
         if (!user.TwoFactorEnabled)
         {
             var key = await _userManager.GetAuthenticatorKeyAsync(user);
-            if (key is null) key = await _userManager.GenerateAuthenticatorKeyAsync(user);
+            if (key is null) { await _userManager.ResetAuthenticatorKeyAsync(user); key = await _userManager.GetAuthenticatorKeyAsync(user); }
             ViewData["AuthenticatorKey"] = key;
             ViewData["AuthenticatorKeyFormatted"] = FormatAuthenticatorKey(key);
             ViewData["Otpauth"] = $"otpauth://totp/Adhicom:{Uri.EscapeDataString(user.Email ?? "user")}?secret={key}&issuer=Adhicom&digits=6&period=30";
@@ -332,12 +332,12 @@ public class AccountController : Controller
         user.IsActive = false;
         user.UpdatedAtUtc = DateTime.UtcNow;
         await _userManager.UpdateAsync(user);
-        await _userManager.ResetSecurityStampAsync(user);
+        await _userManager.UpdateSecurityStampAsync(user);
 
         // 2) Boutiques possédés : fermées (les commandes historiques sont conservées)
         var db = HttpContext.RequestServices.GetRequiredService<Adhicom.Infrastructure.Persistence.AdhicomDbContext>();
         var stores = await db.Stores.Where(st => st.OwnerId == Guid.Parse(user.Id)).ToListAsync();
-        foreach (var st in stores) st.Status = Adhicom.Domain.Stores.StoreStatus.Closed;
+        foreach (var st in stores) st.Status = Adhicom.Domain.Common.StoreStatus.Closed;
         await db.SaveChangesAsync();
 
         await _signInManager.SignOutAsync();

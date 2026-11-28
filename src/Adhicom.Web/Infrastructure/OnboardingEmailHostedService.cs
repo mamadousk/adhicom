@@ -70,7 +70,7 @@ public sealed class OnboardingEmailHostedService : BackgroundService
             }
         }
 
-        static async Task<bool> SendOnceAsync(AdhicomDbContext db, ApplicationUser user, string tag, string subject, string body, CancellationToken ct)
+        async Task<bool> SendOnceAsync(AdhicomDbContext db, ApplicationUser user, string tag, string subject, string body, CancellationToken ct)
         {
             var uid = Guid.TryParse(user.Id, out var g) ? g : (Guid?)null;
             if (uid is null) return false;
