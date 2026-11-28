@@ -41,3 +41,4 @@ desktop.ini
 deployment/backups/
 *.dump
 uploads-*.tar.gz
+src/Adhicom.Web/wwwroot/uploads/

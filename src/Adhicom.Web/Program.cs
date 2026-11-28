@@ -137,6 +137,7 @@ else
     builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
 
 builder.Services.AddHostedService<SubscriptionMaintenanceHostedService>();
+builder.Services.AddHostedService<OnboardingEmailHostedService>();
 
 var app = builder.Build();
 
