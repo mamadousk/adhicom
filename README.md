@@ -23,7 +23,7 @@ docker run --name adhicom-pg -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=post
 # 2. Lancer (le seed crée rôles, plans, paramètres et le compte admin initial)
 export ASPNETCORE_ENVIRONMENT=Development
 dotnet run --project src/Adhicom.Web
-# → http://localhost:5000  (ou le port affiché)
+# → http://localhost:5080  (ou le port affiché)
 ```
 
 Comptes initiaux (environnement Development, seed automatique) :
