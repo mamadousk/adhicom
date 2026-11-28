@@ -29,6 +29,7 @@ public class ShippingController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ShippingMethodFormViewModel model)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         if (!ModelState.IsValid) { TempData["Toast"] = "Vérifiez le formulaire."; TempData["ToastType"] = "error"; return Redirect("/app/settings/shipping"); }
 
@@ -50,6 +51,7 @@ public class ShippingController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Toggle(Guid id)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         var method = await _db.ShippingMethods.FirstOrDefaultAsync(m => m.Id == id && m.StoreId == CurrentStore.Id);
         if (method is not null)
@@ -65,6 +67,7 @@ public class ShippingController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(Guid id)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         var method = await _db.ShippingMethods.FirstOrDefaultAsync(m => m.Id == id && m.StoreId == CurrentStore.Id);
         if (method is not null)

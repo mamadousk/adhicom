@@ -49,7 +49,7 @@
                         <div class="gallery-thumbs">
                             @foreach (var img in images)
                             {
-                                <img src="@img.Url" alt="Photo de @product.Name" class="gallery-thumb @(img.Url == mainImg ? "active" : "")" data-full="@img.Url" />
+                                <img src="@(img.ThumbUrl ?? img.Url)" alt="Photo de @product.Name" class="gallery-thumb @(img.Url == mainImg ? "active" : "")" data-full="@img.Url" loading="lazy" />
                             }
                         </div>
                     }
@@ -119,6 +119,52 @@
     </aside>
 </div>
 
+@if (ViewData["ReviewsAllowed"] as bool? != false)
+{
+<section id="avis" style="max-width:1180px;margin:0 auto 1.5rem;padding:0 1.1rem">
+    <h2 style="font-size:1.1rem;color:var(--shop-primary)">Avis clients @(ViewData["ReviewCount"] is int rc && rc > 0 ? $"({rc})" : "")</h2>
+    @{
+        var reviews = ViewData["Reviews"] as List<Adhicom.Domain.Catalog.ProductReview> ?? new();
+        var avg = ViewData["ReviewAvg"] as double?;
+    }
+    @if (avg is { } a)
+    {
+        var full = (int)Math.Round(a, MidpointRounding.AwayFromZero);
+        <p class="review-stars" style="font-size:1.3rem">@string.Concat(Enumerable.Repeat("★", Math.Clamp(full, 1, 5)))@string.Concat(Enumerable.Repeat("☆", 5 - Math.Clamp(full, 1, 5))) <span class="small muted" style="color:#3D4A43">@a.ToString("0.0") / 5</span></p>
+    }
+    else
+    {
+        <p class="small muted">Soyez le premier à donner votre avis ⭐</p>
+    }
+    @foreach (var r in reviews)
+    {
+        <div class="review-item">
+            <span class="review-stars">@string.Concat(Enumerable.Repeat("★", Math.Clamp(r.Rating, 1, 5)))@string.Concat(Enumerable.Repeat("☆", 5 - Math.Clamp(r.Rating, 1, 5)))</span>
+            <strong style="margin-left:.4rem">@r.CustomerName</strong>
+            <span class="small muted" style="margin-left:.4rem">@r.CreatedAtUtc.ToString("dd/MM/yyyy")</span>
+            @if (!string.IsNullOrWhiteSpace(r.Comment)) { <p style="margin:.25rem 0 0;color:#3D4A43">@r.Comment</p> }
+        </div>
+    }
+    <form method="post" action="/storefront/@storeSlug/AddReview" class="card" style="margin-top:1rem;max-width:560px">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="ProductId" value="@product.Id" />
+        <h3 style="font-size:.95rem;margin-top:0">Laisser un avis</h3>
+        <div class="row">
+            <div><label for="CustomerName">Nom *</label><input id="CustomerName" name="CustomerName" required minlength="2" maxlength="120" placeholder="Ex. Marie K." /></div>
+            <div><label for="Rating">Note *</label>
+                <select id="Rating" name="Rating" required>
+                    @for (var i = 5; i >= 1; i--) { <option value="@i">@i ★</option> }
+                </select>
+            </div>
+        </div>
+        <label for="Comment" style="margin-top:.4rem">Votre avis</label>
+        <textarea id="Comment" name="Comment" rows="2" maxlength="1000" placeholder="Ce que vous avez aimé (ou pas)…"></textarea>
+        <button class="btn btn-primary" type="submit" style="margin-top:.5rem">Publier mon avis</button>
+        <p class="small muted" style="margin:.35rem 0 0">Modération : les avis sont publiés après validation par la boutique.</p>
+    </form>
+</section>
+}
+
 @if (related.Count > 0)
 {
     <section style="max-width:1180px;margin:0 auto 2rem;padding:0 1.1rem">
@@ -126,7 +172,7 @@
         <div class="shop-grid" style="padding:0;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
             @foreach (var p in related)
             {
-                var img = p.Images.OrderByDescending(i => i.IsPrimary).FirstOrDefault()?.Url;
+                var _img0 = p.Images.OrderByDescending(i => i.IsPrimary).FirstOrDefault(); var img = _img0?.ThumbUrl ?? _img0?.Url;
                 <a class="product-card" href="/storefront/@storeSlug/Product/@p.Slug">
                     <div class="product-media">@if (img is not null) { <img src="@img" alt="@p.Name" loading="lazy" /> }</div>
                     <div class="product-body"><span class="product-title" style="min-height:2em">@p.Name</span><span class="product-price">@Ui.Money(p.Price, currency)</span></div>

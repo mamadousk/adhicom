@@ -22,6 +22,7 @@ public class SubscriptionController : MerchantControllerBase
 
     public async Task<IActionResult> Index()
     {
+        if (RequireOwner("L’abonnement est géré par le propriétaire de la boutique.") is { } forbidden) return forbidden;
         var plan = await Limits.GetEffectivePlanAsync(CurrentUserId);
         using (Tenant.BypassScope())
         {
@@ -53,6 +54,7 @@ public class SubscriptionController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RequestUpgrade(string planKey)
     {
+        if (RequireOwner("L’abonnement est géré par le propriétaire de la boutique.") is { } forbidden) return forbidden;
         var email = CurrentUserCtx.Email ?? "";
         await _support.CreateTicketAsync(CurrentUserId, CurrentStore?.Id,
             $"Demande de changement de plan : {planKey}",

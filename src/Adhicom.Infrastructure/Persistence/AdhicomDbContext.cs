@@ -1,6 +1,7 @@
 using Adhicom.Application.Common;
 using Adhicom.Domain.Administration;
 using Adhicom.Domain.Catalog;
+using Adhicom.Domain.Marketing;
 using Adhicom.Domain.Notifications;
 using Adhicom.Domain.Orders;
 using Adhicom.Domain.Payments;
@@ -37,6 +38,7 @@ public class AdhicomDbContext : IdentityDbContext<ApplicationUser, IdentityRole,
     public DbSet<StoreSettings> StoreSettings => Set<StoreSettings>();
     public DbSet<StoreDomain> StoreDomains => Set<StoreDomain>();
     public DbSet<StoreMember> StoreMembers => Set<StoreMember>();
+    public DbSet<StoreInvitation> StoreInvitations => Set<StoreInvitation>();
 
     // Catalogue
     public DbSet<Category> Categories => Set<Category>();
@@ -44,6 +46,9 @@ public class AdhicomDbContext : IdentityDbContext<ApplicationUser, IdentityRole,
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
     public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
     public DbSet<InventoryMovement> InventoryMovements => Set<InventoryMovement>();
+
+    // Marketing
+    public DbSet<Coupon> Coupons => Set<Coupon>();
 
     // Commandes
     public DbSet<Customer> Customers => Set<Customer>();
@@ -81,6 +86,9 @@ public class AdhicomDbContext : IdentityDbContext<ApplicationUser, IdentityRole,
     public DbSet<SiteContent> SiteContents => Set<SiteContent>();
     public DbSet<SupportTicket> SupportTickets => Set<SupportTicket>();
     public DbSet<Report> Reports => Set<Report>();
+
+    // Avis clients
+    public DbSet<ProductReview> ProductReviews => Set<ProductReview>();
 
     private void TenantFilter<TEntity>(ModelBuilder mb) where TEntity : class
         => mb.Entity<TEntity>().HasQueryFilter(e => BypassTenantFilter || EF.Property<Guid>(e, "StoreId") == CurrentStoreId);
@@ -132,6 +140,15 @@ public class AdhicomDbContext : IdentityDbContext<ApplicationUser, IdentityRole,
             e.ToTable("StoreMembers");
             e.HasIndex(x => new { x.StoreId, x.UserId }).IsUnique();
             e.Property(x => x.Role).HasMaxLength(32);
+        });
+        modelBuilder.Entity<StoreInvitation>(e =>
+        {
+            e.ToTable("StoreInvitations");
+            e.Property(x => x.Email).HasMaxLength(256).IsRequired();
+            e.Property(x => x.Role).HasMaxLength(20).IsRequired();
+            e.Property(x => x.Token).HasMaxLength(64).IsRequired();
+            e.HasIndex(x => x.Token).IsUnique();
+            e.HasIndex(x => new { x.StoreId, x.Email });
         });
 
         // ===== Catalogue =====
@@ -194,6 +211,7 @@ public class AdhicomDbContext : IdentityDbContext<ApplicationUser, IdentityRole,
             e.HasIndex(x => new { x.StoreId, x.Status });
             e.HasIndex(x => new { x.StoreId, x.CreatedAtUtc });
             e.Property(x => x.OrderNumber).HasMaxLength(32).IsRequired();
+            e.Property(x => x.CouponCode).HasMaxLength(40);
             e.Property(x => x.CustomerName).HasMaxLength(160).IsRequired();
             e.Property(x => x.CustomerPhone).HasMaxLength(32).IsRequired();
             e.Property(x => x.SubTotal).HasPrecision(18, 2);
@@ -378,10 +396,33 @@ public class AdhicomDbContext : IdentityDbContext<ApplicationUser, IdentityRole,
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(32);
         });
 
+        // ===== Marketing =====
+        modelBuilder.Entity<Coupon>(e =>
+        {
+            e.ToTable("Coupons");
+            e.Property(x => x.Code).HasMaxLength(40).IsRequired();
+            e.Property(x => x.Description).HasMaxLength(200);
+            e.Property(x => x.Type).HasConversion<string>().HasMaxLength(16);
+            e.Property(x => x.Value).HasPrecision(18, 2);
+            e.Property(x => x.MinSubtotal).HasPrecision(18, 2);
+            e.HasIndex(x => new { x.StoreId, x.Code }).IsUnique();
+            e.HasIndex(x => new { x.StoreId, x.IsActive });
+        });
+        modelBuilder.Entity<ProductReview>(e =>
+        {
+            e.ToTable("ProductReviews");
+            e.Property(x => x.CustomerName).HasMaxLength(120).IsRequired();
+            e.Property(x => x.Comment).HasMaxLength(1000);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(16);
+            e.HasIndex(x => new { x.StoreId, x.ProductId, x.Status });
+            e.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         // ===== Filtres multi-tenant (isolation stricte) =====
         TenantFilter<StoreSettings>(modelBuilder);
         TenantFilter<StoreDomain>(modelBuilder);
         TenantFilter<StoreMember>(modelBuilder);
+        TenantFilter<StoreInvitation>(modelBuilder);
         TenantFilter<Category>(modelBuilder);
         TenantFilter<Product>(modelBuilder);
         TenantFilter<ProductImage>(modelBuilder);
@@ -398,5 +439,7 @@ public class AdhicomDbContext : IdentityDbContext<ApplicationUser, IdentityRole,
         TenantFilter<PaymentTransaction>(modelBuilder);
         TenantFilter<ShippingZone>(modelBuilder);
         TenantFilter<ShippingMethod>(modelBuilder);
+        TenantFilter<Coupon>(modelBuilder);
+        TenantFilter<ProductReview>(modelBuilder);
     }
 }

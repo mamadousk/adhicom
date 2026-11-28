@@ -305,6 +305,12 @@ public class SeoSettingsViewModel
     [StringLength(400)]
     public string? DeliveryInfo { get; set; }
 
+    [StringLength(2000)]
+    public string? AboutText { get; set; }
+
+    [StringLength(1200)]
+    public string? ReturnsText { get; set; }
+
     public string? ContactPhone { get; set; }
 
     [Display(Name = "Livraison gratuite à partir de (montant)")]
@@ -316,11 +322,8 @@ public class SeoSettingsViewModel
     public int LowStockThreshold { get; set; } = 5;
 }
 
-namespace Adhicom.Web.ViewModels
+public class CategoryListItemViewModel
 {
-    public class CategoryListItemViewModel
-    {
-        public Adhicom.Domain.Catalog.Category Category { get; set; } = new();
-        public int ProductCount { get; set; }
-    }
+    public Adhicom.Domain.Catalog.Category Category { get; set; } = new();
+    public int ProductCount { get; set; }
 }

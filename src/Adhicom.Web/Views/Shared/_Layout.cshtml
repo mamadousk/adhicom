@@ -72,7 +72,7 @@
                 </div>
                 <div>
                     <strong style="color:#fff">Entreprise</strong>
-                    <p class="small"><a href="/contact">Contact</a><br /><a href="mailto:support@adhicom.com">support@adhicom.com</a></p>
+                    <p class="small"><a href="/contact">Contact</a><br /><a href="mailto:support@adhicom.com">support@adhicom.com</a><br /><a href="/suivi">Suivre ma commande</a><br /><a href="/statut">Statut</a></p>
                 </div>
                 <div>
                     <strong style="color:#fff">Légal</strong>
@@ -81,6 +81,7 @@
             </div>
             <div class="footer-bottom">
                 <span>© @DateTime.UtcNow.Year Adhicom — Adhil &amp; Co. Tous droits réservés.</span>
+                @if (ViewData["FooterLegal"] is string legal && legal.Length > 0) { <span class="small">@legal</span> }
                 <span>Made for RDC &amp; Afrique francophone 🇨🇩</span>
             </div>
         </div>

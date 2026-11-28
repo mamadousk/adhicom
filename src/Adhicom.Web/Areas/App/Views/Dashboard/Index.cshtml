@@ -27,6 +27,7 @@
     <div class="card-kpi kpi-accent"><div class="kpi-label">CA du mois (encaissé)</div><div class="kpi-value">@Ui.Money(s.RevenueMonthPaid, Model.Currency)</div><div class="kpi-sub">Hors commandes non payées</div></div>
     <div class="card-kpi kpi-brand"><div class="kpi-label">Produits</div><div class="kpi-value">@s.ProductsCount</div><div class="kpi-sub">@s.OutOfStockCount en stock faible / rupture</div></div>
     <div class="card-kpi kpi-brand"><div class="kpi-label">Clients</div><div class="kpi-value">@s.CustomersCount</div><div class="kpi-sub">ayant commandé</div></div>
+    <div class="card-kpi kpi-accent"><div class="kpi-label">Panier moyen (30 j)</div><div class="kpi-value">@Ui.Money(s.AverageOrderValue30d, Model.Currency)</div><div class="kpi-sub">ventes encaissées</div></div>
 </div>
 
 <div class="detail-grid">
@@ -40,6 +41,20 @@
             }
         </div>
         <p class="small muted" style="margin-top:.4rem">@s.SalesLast14Days.First().Date.ToString("dd/MM") → @s.SalesLast14Days.Last().Date.ToString("dd/MM")</p>
+        @if (s.TopProducts is { Count: > 0 })
+        {
+            <h3 style="font-size:1.05rem;margin-top:1.2rem">🏆 Top produits (30 jours)</h3>
+            <div class="table-wrap"><table class="table">
+                <thead><tr><th>Produit</th><th style="text-align:right">Vendus</th><th style="text-align:right">CA</th></tr></thead>
+                <tbody>
+                @foreach (var p in s.TopProducts)
+                {
+                    <tr><td>@p.ProductName</td><td style="text-align:right">@p.QuantitySold</td><td style="text-align:right">@Ui.Money(p.Revenue, Model.Currency)</td></tr>
+                }
+                </tbody>
+            </table></div>
+        }
+        <p class="small" style="margin-top:.5rem"><a href="/app/analytics">Voir le rapport complet et exporter CSV →</a></p>
     </div>
 
     <div class="card">

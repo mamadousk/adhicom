@@ -1,0 +1,35 @@
+@{
+    ViewData["Title"] = "Statut — Adhicom";
+    var overall = (string?)ViewData["Overall"] ?? "warn";
+    var checkedAt = (DateTime)(ViewData["CheckedAtUtc"] ?? DateTime.UtcNow);
+    var components = (List<(string Name, string Status, string Detail)>)ViewData["Components"]!;
+    string Badge(string s) => s switch { "ok" => "badge-ok", "ko" => "badge-warn", _ => "badge-neutral" };
+    string Label(string s) => s switch { "ok" => "Opérationnel", "ko" => "Incident", _ => "À surveiller" };
+    var overallText = overall switch { "ok" => "Tous les systèmes sont opérationnels", "ko" => "Un incident est en cours", _ => "Service partiellement dégradé" };
+}
+<section class="section">
+    <div class="container-narrow" style="max-width:680px">
+        <p class="eyebrow">Statut</p>
+        <h1 style="margin-top:.2rem">État de la plateforme Adhicom</h1>
+        <div class="card" style="display:flex;align-items:center;gap:1rem;border-left:6px solid @(overall == "ok" ? "#047857" : overall == "ko" ? "#B91C1C" : "#E3A008")">
+            <div style="font-size:2rem">@(overall == "ok" ? "✅" : overall == "ko" ? "🔴" : "🟡")</div>
+            <div>
+                <strong style="font-size:1.1rem">@overallText</strong>
+                <p class="small muted" style="margin:.15rem 0 0">Dernière vérification (serveur) : @checkedAt.ToString("dd/MM/yyyy HH:mm 'UTC'") — cache 30 s.</p>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:1rem">
+            @foreach (var (name, status, detail) in components)
+            {
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.55rem 0;border-bottom:1px solid #EEF1EC">
+                    <div><strong>@name</strong><br /><span class="small muted">@detail</span></div>
+                    <span class="badge @Badge(status)">@Label(status)</span>
+                </div>
+            }
+            <p class="small muted" style="margin:.6rem 0 0">Cette page reflète l'état vu depuis l'instance applicative. La page de statut <strong>autoritaire</strong> et historique des incidents est hébergée hors plateforme — voir <code>docs/operations.md</code> (<code>status.adhicom.com</code>).</p>
+        </div>
+
+        <p class="small muted" style="margin-top:1rem">Signaler un problème : <a href="mailto:support@adhicom.com">support@adhicom.com</a> · <a href="/contact">formulaire de contact</a></p>
+    </div>
+</section>

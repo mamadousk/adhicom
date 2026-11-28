@@ -48,6 +48,8 @@ public class StoreSettings : AuditableEntity
     public string? SocialYoutube { get; set; }
     public string? ContactPhone { get; set; }
     public string? DeliveryInfo { get; set; }          // Texte libre affiché sur la boutique
+    public string? AboutText { get; set; }             // Page « À propos » (boutique)
+    public string? ReturnsText { get; set; }           // Page « Retours & échanges » (boutique)
     public decimal? FreeShippingOver { get; set; }     // Livraison offerte au-delà de ce montant (null = jamais)
     public bool ShowBanner { get; set; } = true;
     public string? BannerText { get; set; }
@@ -73,4 +75,18 @@ public class StoreMember : AuditableEntity
     public Store? Store { get; set; }
     public Guid UserId { get; set; }
     public string Role { get; set; } = "owner";        // owner (extensible : manager, seller...)
+}
+
+/// <summary>Invitation à rejoindre une boutique (lien à token, valable 7 jours).</summary>
+public class StoreInvitation : TenantEntity
+{
+    public Guid StoreId { get; set; }
+    public Store? Store { get; set; }
+    public required string Email { get; set; }          // e-mail invité (normalisé)
+    public required string Role { get; set; } = "staff"; // manager | staff
+    public required string Token { get; set; }           // Usage unique
+    public Guid InvitedByUserId { get; set; }
+    public DateTime ExpiresAtUtc { get; set; } = DateTime.UtcNow.AddDays(7);
+    public DateTime? AcceptedAtUtc { get; set; }
+    public Guid? AcceptedByUserId { get; set; }
 }

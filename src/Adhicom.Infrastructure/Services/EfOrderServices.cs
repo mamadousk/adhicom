@@ -2,6 +2,7 @@ using Adhicom.Application.Catalog;
 using Adhicom.Application.Common;
 using Adhicom.Application.Notifications;
 using Adhicom.Application.Orders;
+using Adhicom.Domain.Marketing;
 using Adhicom.Domain.Common;
 using Adhicom.Domain.Orders;
 using Adhicom.Domain.Payments;
@@ -192,6 +193,25 @@ public sealed class EfOrderService : IOrderService
         var variants = await _db.ProductVariants.Where(v => v.StoreId == store.Id).ToListAsync(ct);
         var settings = await _db.StoreSettings.FirstOrDefaultAsync(s => s.StoreId == store.Id, ct);
 
+        // Coupon : validation complète avant toute écriture (aucun effet de bord si invalide)
+        decimal couponDiscount = 0m;
+        Coupon? coupon = null;
+        var couponCode = (command.CouponCode ?? string.Empty).Trim().ToUpperInvariant();
+        if (couponCode.Length > 0)
+        {
+            coupon = await _db.Coupons.AsNoTracking().FirstOrDefaultAsync(c => c.StoreId == store.Id && c.Code == couponCode, ct);
+            var nowUtc = DateTime.UtcNow;
+            if (coupon is null || !coupon.IsActive)
+                return OperationResult<PlaceOrderResult>.Fail("Ce code promo n'existe pas ou n'est plus actif.");
+            if (coupon.StartsAtUtc is { } starts && nowUtc < starts)
+                return OperationResult<PlaceOrderResult>.Fail("Ce code promo n'est pas encore valide.");
+            if (coupon.ExpiresAtUtc is { } expires && nowUtc > expires)
+                return OperationResult<PlaceOrderResult>.Fail("Ce code promo est expiré.");
+            if (coupon.MaxUses is { } maxUses && coupon.UsedCount >= maxUses)
+                return OperationResult<PlaceOrderResult>.Fail("Ce code promo a atteint son nombre maximal d'utilisations.");
+            // min subtotal évalué après calcul du sous-total (ci-dessous)
+        }
+
         // Pré-validation : stock suffisant pour toutes les lignes AVANT toute écriture
         foreach (var group in cart.Items.GroupBy(i => i.ProductId))
         {
@@ -240,7 +260,19 @@ public sealed class EfOrderService : IOrderService
                 };
             }
 
-            const decimal discount = 0m;
+            if (coupon is not null)
+            {
+                if (coupon.MinSubtotal is { } min && subTotal < min)
+                    return OperationResult<PlaceOrderResult>.Fail($"Le code promo « {coupon.Code} » exige un sous-total minimum de {min:N2} {settings?.Currency ?? Currencies.Usd}.");
+                couponDiscount = coupon.Type == Domain.Marketing.CouponType.Percent
+                    ? Math.Round(subTotal * Math.Min(Math.Max(coupon.Value, 0m), 100m) / 100m, 2, MidpointRounding.AwayFromZero)
+                    : Math.Min(coupon.Value, subTotal);
+            }
+            else
+            {
+                couponDiscount = 0m;
+            }
+            var discount = couponDiscount;
             var total = subTotal - discount + shippingFee;
             var currency = settings?.Currency ?? Currencies.Usd;
 
@@ -266,6 +298,7 @@ public sealed class EfOrderService : IOrderService
                 CustomerDistrict = command.CustomerDistrict?.Trim(),
                 CustomerAddress = command.CustomerAddress?.Trim(),
                 CustomerInstructions = command.CustomerInstructions?.Trim(),
+                CouponCode = coupon?.Code,
                 SubTotal = subTotal,
                 DiscountTotal = discount,
                 ShippingFee = shippingFee,
@@ -344,6 +377,15 @@ public sealed class EfOrderService : IOrderService
                     }
                 }
                 order.StockDeducted = true;
+            }
+
+            if (coupon is not null)
+            {
+                var bumped = await _db.Coupons
+                    .Where(c => c.Id == coupon.Id && (c.MaxUses == null || c.UsedCount < c.MaxUses))
+                    .ExecuteUpdateAsync(setters => setters.SetProperty(c => c.UsedCount, c => c.UsedCount + 1), ct);
+                if (bumped == 0)
+                    return OperationResult<PlaceOrderResult>.Fail("Ce code promo vient d'épuiser ses utilisations. Veuillez retirer le code et réessayer.");
             }
 
             customer.TotalOrders += 1;

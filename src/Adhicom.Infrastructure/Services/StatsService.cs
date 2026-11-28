@@ -57,8 +57,29 @@ public sealed class StatsService : IStatsService
                 orders.Where(CountsAsRevenue).Where(o => DateOnly.FromDateTime(o.CreatedAtUtc) == d).Sum(o => o.Total)))
             .ToList();
 
+        // Panier moyen + top produits (30 derniers jours, sur les ventes encaissées)
+        var thirtyDaysAgo = DateTime.SpecifyKind(today.AddDays(-29), DateTimeKind.Utc);
+        var paidCount30d = await _db.Orders.CountAsync(o => o.StoreId == storeId && o.CreatedAtUtc >= thirtyDaysAgo
+            && (o.PaymentStatus == PaymentStatus.Paid || o.Status == OrderStatus.Delivered), ct);
+        var revenue30d = await _db.Orders.AsNoTracking()
+            .Where(o => o.StoreId == storeId && o.CreatedAtUtc >= thirtyDaysAgo
+                        && (o.PaymentStatus == PaymentStatus.Paid || o.Status == OrderStatus.Delivered))
+            .SumAsync(o => (decimal?)o.Total, ct) ?? 0m;
+        var averageOrderValue = paidCount30d > 0 ? Math.Round(revenue30d / paidCount30d, 2) : 0m;
+
+        var topProducts = await (from i in _db.OrderItems.AsNoTracking()
+                                 join o in _db.Orders.AsNoTracking() on i.OrderId equals o.Id
+                                 where i.StoreId == storeId && o.StoreId == storeId && o.CreatedAtUtc >= thirtyDaysAgo
+                                 select i)
+            .GroupBy(i => i.ProductName)
+            .Select(g => new { ProductName = g.Key, Qty = g.Sum(x => x.Quantity), Revenue = g.Sum(x => x.UnitPrice * x.Quantity) })
+            .OrderByDescending(x => x.Qty)
+            .Take(5)
+            .ToListAsync(ct);
+        var topDtos = topProducts.Select(t => new TopProductDto(t.ProductName, t.Qty, Math.Round(t.Revenue, 2))).ToList();
+
         var ordersToday = orders.Count(o => o.CreatedAtUtc >= today);
-        return new MerchantDashboardDto(ordersToday, pending, revenueToday, revenueMonth, productsCount, outOfStock, customersCount, recent, sales);
+        return new MerchantDashboardDto(ordersToday, pending, revenueToday, revenueMonth, productsCount, outOfStock, customersCount, recent, sales, averageOrderValue, topDtos);
     }
 
     public async Task<AdminDashboardDto> GetAdminDashboardAsync(CancellationToken ct = default)

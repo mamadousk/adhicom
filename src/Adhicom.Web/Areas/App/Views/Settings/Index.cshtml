@@ -111,6 +111,8 @@
             <div class="form-group"><label>TikTok</label><input name="SocialTiktok" type="text" value="@Model.Seo.SocialTiktok" placeholder="@maboutique" /></div>
             <div class="form-group"><label>YouTube</label><input name="SocialYoutube" type="text" value="@Model.Seo.SocialYoutube" placeholder="@maboutique" /></div>
             <div class="form-group full"><label>Informations de livraison (affichées sur la boutique)</label><textarea name="DeliveryInfo" rows="2" maxlength="400" placeholder="Ex. Livraison Kinshasa 24–48h · 1–3 jours à l'intérieur du pays · Retrait possible à la boutique">@Model.Seo.DeliveryInfo</textarea></div>
+            <div class="form-group full"><label>Page « À propos » (affichée sur la boutique)</label><textarea name="AboutText" rows="4" maxlength="2000" placeholder="Ex. Maison fondée à Kinshasa en 2015…">@Model.Seo.AboutText</textarea></div>
+            <div class="form-group full"><label>Page « Retours &amp; échanges » (affichée sur la boutique)</label><textarea name="ReturnsText" rows="4" maxlength="1200" placeholder="Ex. Retours acceptés sous 7 jours avec reçu…">@Model.Seo.ReturnsText</textarea></div>
             <div class="form-group"><label>Téléphone de contact public</label><input name="ContactPhone" type="tel" value="@Model.Seo.ContactPhone" /></div>
             <div class="form-group"><label>Livraison offerte à partir de</label><input name="FreeShippingOver" type="number" step="0.01" min="0" value="@Model.Seo.FreeShippingOver" /></div>
             <div class="form-group"><label>Seuil d'alerte stock faible</label><input name="LowStockThreshold" type="number" min="0" max="10000" value="@Model.Seo.LowStockThreshold" /></div>

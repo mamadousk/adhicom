@@ -1,4 +1,5 @@
 @model Adhicom.Web.ViewModels.ContactViewModel
+@inject Adhicom.Application.Common.ITurnstileService Turnstile
 @{ ViewData["Title"] = "Contact — Adhicom"; }
 <section class="section">
     <div class="container-narrow">
@@ -17,6 +18,11 @@
                 <div class="form-group full"><label asp-for="Subject"></label><input asp-for="Subject" type="text" /><span class="field-error" asp-validation-for="Subject"></span></div>
                 <div class="form-group full"><label asp-for="Message"></label><textarea asp-for="Message" rows="5"></textarea><span class="field-error" asp-validation-for="Message"></span></div>
             </div>
+            @if (Turnstile.IsEnabled && Turnstile.SiteKey is not null)
+            {
+                <div class="cf-turnstile" data-sitekey="@Turnstile.SiteKey" data-theme="light"></div>
+                <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+            }
             <button class="btn btn-primary" type="submit">Envoyer le message</button>
         </form>
         <p class="small muted" style="margin-top:1rem">Vous préférez WhatsApp ? <a href="https://wa.me/243990000000" target="_blank" rel="noopener">Écrivez-nous directement</a> — support du lundi au samedi.</p>

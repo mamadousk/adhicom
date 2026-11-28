@@ -248,6 +248,10 @@ public class CheckoutInputModel
     [Display(Name = "Adresse ou point de livraison")]
     public string? CustomerAddress { get; set; }
 
+    [StringLength(40)]
+    [Display(Name = "Code promo (facultatif)")]
+    public string? CouponCode { get; set; }
+
     [StringLength(500)]
     [Display(Name = "Instructions complémentaires (facultatif)")]
     public string? CustomerInstructions { get; set; }
@@ -264,6 +268,9 @@ public class CheckoutViewModel
 {
     public Store Store { get; set; } = null!;
     public string Currency { get; set; } = "USD";
+    public string? CouponCode { get; set; }
+    public decimal CouponDiscountPreview { get; set; }
+    public string? CouponPreviewError { get; set; }
     public List<CartLineViewModel> Lines { get; set; } = new();
     public decimal SubTotal { get; set; }
     public string? DeliveryInfo { get; set; }
@@ -280,7 +287,6 @@ public class ConfirmationViewModel
     public string Currency { get; set; } = "USD";
 }
 
-namespace Adhicom.Web.ViewModels;
 
 public class SettingsPageViewModel
 {
@@ -288,4 +294,90 @@ public class SettingsPageViewModel
     public ProfileSettingsViewModel Profile { get; set; } = new();
     public AppearanceSettingsViewModel Appearance { get; set; } = new();
     public SeoSettingsViewModel Seo { get; set; } = new();
+}
+
+/// <summary>Avis client (boutique publique, modéré avant publication).</summary>
+public class ReviewInputModel
+{
+    [Required]
+    public Guid ProductId { get; set; }
+
+    [Required(ErrorMessage = "Votre nom est requis.")]
+    [StringLength(120, MinimumLength = 2)]
+    [Display(Name = "Votre nom")]
+    public string CustomerName { get; set; } = string.Empty;
+
+    [Range(1, 5, ErrorMessage = "Notez de 1 à 5 étoiles.")]
+    [Display(Name = "Votre note")]
+    public int Rating { get; set; } = 5;
+
+    [StringLength(1000)]
+    [Display(Name = "Votre commentaire (facultatif)")]
+    public string? Comment { get; set; }
+}
+
+/// <summary>Recherche de suivi de commande public (numéro + téléphone).</summary>
+public class TrackingInputModel
+{
+    [Required(ErrorMessage = "Le numéro de commande est requis.")]
+    [StringLength(40)]
+    [Display(Name = "Numéro de commande")]
+    public string OrderNumber { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Le numéro de téléphone est requis.")]
+    [StringLength(32)]
+    [Display(Name = "Téléphone utilisé lors de la commande")]
+    public string CustomerPhone { get; set; } = string.Empty;
+}
+
+public class TrackingStep
+{
+    public string Label { get; set; } = string.Empty;
+    public DateTime? At { get; set; }
+    public int State { get; set; } // 0 = à venir, 1 = fait, 2 = en cours
+}
+
+public class TrackingViewModel
+{
+    public TrackingInputModel Form { get; set; } = new();
+    public bool Searched { get; set; }
+    public bool Found { get; set; }
+    public string? StoreName { get; set; }
+    public string? OrderNumber { get; set; }
+    public DateTime? CreatedAtUtc { get; set; }
+    public string? StatusLabel { get; set; }
+    public bool IsCancelled { get; set; }
+    public bool IsReturned { get; set; }
+    public int ItemCount { get; set; }
+    public decimal Total { get; set; }
+    public string? Currency { get; set; }
+    public List<TrackingStep> Timeline { get; set; } = new();
+}
+
+public class TwoFactorLoginViewModel
+{
+    [Required(ErrorMessage = "Le code est requis.")]
+    [StringLength(10, MinimumLength = 6, ErrorMessage = "Le code contient 6 chiffres.")]
+    [Display(Name = "Code de vérification (application authenticator)")]
+    public string Code { get; set; } = string.Empty;
+
+    public bool RememberMe { get; set; }
+}
+
+public class AnalyticsViewModel
+{
+    public Adhicom.Domain.Stores.Store Store { get; set; } = null!;
+    public DateOnly From { get; set; }
+    public DateOnly To { get; set; }
+    public int Days { get; set; }
+    public bool AdvancedUnlocked { get; set; }
+    public bool ExportUnlocked { get; set; }
+    public string PlanName { get; set; } = "";
+    public int TotalOrders { get; set; }
+    public decimal RevenueTotal { get; set; }
+    public decimal AverageOrderValue { get; set; }
+    public int Delivered { get; set; }
+    public int Cancelled { get; set; }
+    public List<Adhicom.Application.Stats.SalesReportRow> Rows { get; set; } = new();
+    public List<Adhicom.Application.Stats.TopProductDto> TopProducts { get; set; } = new();
 }

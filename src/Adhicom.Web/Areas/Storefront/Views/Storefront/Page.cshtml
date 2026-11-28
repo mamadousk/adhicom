@@ -1,0 +1,32 @@
+@{
+    var store = ViewData["Store"] as Adhicom.Domain.Stores.Store;
+    var settings = ViewData["Settings"] as Adhicom.Domain.Stores.StoreSettings;
+    var kind = ViewData["PageKind"] as string ?? "apropos";
+    var title = kind switch { "retours" => "Retours & échanges", "contact" => "Contact", _ => "À propos" };
+    ViewData["Title"] = $"{title} — {store?.Name}";
+}
+<section style="max-width:760px;margin:0 auto;padding:1.5rem 1.1rem 2.5rem">
+    <nav class="small" style="margin-bottom:.8rem"><a href="/storefront/@store?.Slug" style="color:var(--shop-primary)">← Retour à la boutique</a></nav>
+    <h1 style="margin:0 0 .6rem">@title</h1>
+
+    @if (kind == "apropos")
+    {
+        <div class="card" style="white-space:pre-line;line-height:1.75">@(settings?.AboutText ?? $"{store?.Name} — boutique en ligne sur Adhicom. Retrouvez notre sélection et commandez en quelques clics, avec paiement à la livraison selon les zones.")</div>
+    }
+    else if (kind == "retours")
+    {
+        <div class="card" style="white-space:pre-line;line-height:1.75">@(settings?.ReturnsText ?? "Retours acceptés sous 7 jours suivant la livraison, produit complet, dans son emballage d'origine et avec le reçu de commande. Contactez-nous avant tout retour (WhatsApp ou téléphone) — le remboursement ou l'échange est traité après réception et vérification du produit.")</div>
+    }
+    else
+    {
+        <div class="card" style="display:flex;flex-direction:column;gap:.7rem">
+            @if (!string.IsNullOrWhiteSpace(store?.WhatsappNumber)) { <p style="margin:0">💬 <strong>WhatsApp</strong> : <a href="https://wa.me/@store!.WhatsappNumber!.TrimStart('+').Replace(" ", "")" rel="noopener" style="color:var(--shop-primary);font-weight:600">@store.WhatsappNumber</a></p> }
+            @if (!string.IsNullOrWhiteSpace(settings?.ContactPhone)) { <p style="margin:0">📞 <strong>Téléphone</strong> : <a href="tel:@settings.ContactPhone" style="color:var(--shop-primary);font-weight:600">@settings.ContactPhone</a></p> }
+            @if (!string.IsNullOrWhiteSpace(store?.BusinessEmail)) { <p style="margin:0">✉️ <strong>E-mail</strong> : <a href="mailto:@store!.BusinessEmail" style="color:var(--shop-primary);font-weight:600">@store.BusinessEmail</a></p> }
+            @if (store?.Address is not null || store?.City is not null) { <p style="margin:0">📍 <strong>Adresse</strong> : @store.Address@(store.City is null ? "" : $", {store.City}")</p> }
+            @if (!string.IsNullOrWhiteSpace(settings?.DeliveryInfo)) { <p style="margin:0">🚚 <strong>Livraison</strong> : @settings.DeliveryInfo</p> }
+            @if (settings?.SocialInstagram is { Length: > 0 } ig) { <p style="margin:0">📸 Instagram : <a href="@ig" rel="noopener" style="color:var(--shop-primary)">@ig</a></p> }
+            @if (settings?.SocialFacebook is { Length: > 0 } fb) { <p style="margin:0">📘 Facebook : <a href="@fb" rel="noopener" style="color:var(--shop-primary)">@fb</a></p> }
+        </div>
+    }
+</section>

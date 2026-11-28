@@ -19,11 +19,12 @@ public class ProductsController : MerchantControllerBase
     private readonly Adhicom.Infrastructure.Persistence.AdhicomDbContext _db;
     private readonly IProductService _products;
     private readonly IFileStorage _files;
+    private readonly IImageService _images;
 
-    public ProductsController(Adhicom.Infrastructure.Persistence.AdhicomDbContext db, IProductService products, IFileStorage files,
+    public ProductsController(Adhicom.Infrastructure.Persistence.AdhicomDbContext db, IProductService products, IFileStorage files, IImageService images,
         IStoreService storeService, ITenantContext tenant, ICurrentUser currentUser, INotificationService notifications, ISubscriptionLimitService limits)
         : base(storeService, tenant, currentUser, notifications, limits)
-        => (_db, _products, _files) = (db, products, files);
+        => (_db, _products, _files, _images) = (db, products, files, images);
 
     public async Task<IActionResult> Index(string? q, string? status, int page = 1)
     {
@@ -50,6 +51,7 @@ public class ProductsController : MerchantControllerBase
     [HttpGet]
     public async Task<IActionResult> Create()
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         await LoadCategoriesAsync();
         return View(new ProductFormViewModel { Status = ProductStatus.Active });
@@ -59,6 +61,7 @@ public class ProductsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ProductFormViewModel model, IFormFileCollection? images)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         if (!ModelState.IsValid) { await LoadCategoriesAsync(); return View(model); }
 
@@ -92,6 +95,7 @@ public class ProductsController : MerchantControllerBase
     [HttpGet]
     public async Task<IActionResult> Edit(Guid id)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         var product = await _db.Products.Include(p => p.Images).FirstOrDefaultAsync(p => p.Id == id && p.StoreId == CurrentStore.Id);
         if (product is null) return NotFound();
@@ -117,6 +121,7 @@ public class ProductsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(Guid id, ProductFormViewModel model, IFormFileCollection? images)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         if (!ModelState.IsValid)
         {
@@ -146,6 +151,7 @@ public class ProductsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Archive(Guid id)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         await _products.ArchiveAsync(id);
         TempData["Toast"] = "Produit archivé (le produit reste visible dans l'historique des commandes).";
@@ -156,6 +162,7 @@ public class ProductsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> TogglePublish(Guid id)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         var product = await _db.Products.FirstOrDefaultAsync(p => p.Id == id && p.StoreId == CurrentStore.Id);
         if (product is not null)
@@ -167,6 +174,7 @@ public class ProductsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetPrimaryImage(Guid productId, Guid imageId)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         var images = await _db.ProductImages.Where(i => i.ProductId == productId && i.StoreId == CurrentStore.Id).ToListAsync();
         if (images.All(i => i.ProductId == productId))
@@ -181,6 +189,7 @@ public class ProductsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteImage(Guid productId, Guid imageId)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         var image = await _db.ProductImages.FirstOrDefaultAsync(i => i.Id == imageId && i.ProductId == productId && i.StoreId == CurrentStore.Id);
         if (image is not null)
@@ -188,6 +197,7 @@ public class ProductsController : MerchantControllerBase
             _db.ProductImages.Remove(image);
             await _db.SaveChangesAsync();
             try { await _files.DeleteAsync(image.Url); } catch { /* fichier déjà absent : ignoré */ }
+            if (image.ThumbUrl is not null) { try { await _files.DeleteAsync(image.ThumbUrl); } catch { /* idem */ } }
             TempData["Toast"] = "Image supprimée.";
         }
         return Redirect($"/app/products/edit/{productId}");
@@ -205,8 +215,12 @@ public class ProductsController : MerchantControllerBase
             try
             {
                 using var stream = file.OpenReadStream();
-                var url = await _files.SaveAsync(stream, file.FileName, file.ContentType, $"stores/{CurrentStore!.Id}");
-                _db.ProductImages.Add(new ProductImage { StoreId = CurrentStore.Id, ProductId = productId, Url = url, IsPrimary = !hasPrimary, DisplayOrder = order++ });
+                var processed = await _images.ProcessAsync(stream, file.ContentType);
+                using var ms = new MemoryStream(processed.MainWebp, writable: false);
+                using var thumbMs = new MemoryStream(processed.ThumbWebp, writable: false);
+                var url = await _files.SaveAsync(ms, "image.webp", "image/webp", $"stores/{CurrentStore!.Id}");
+                var thumbUrl = await _files.SaveAsync(thumbMs, "image-thumb.webp", "image/webp", $"stores/{CurrentStore!.Id}");
+                _db.ProductImages.Add(new ProductImage { StoreId = CurrentStore.Id, ProductId = productId, Url = url, ThumbUrl = thumbUrl, IsPrimary = !hasPrimary, DisplayOrder = order++ });
                 hasPrimary = true;
             }
             catch (InvalidOperationException ex)

@@ -29,6 +29,8 @@
         </nav>
         <div class="sidebar-footer">
             <a href="/" class="sidebar-link sidebar-link-muted"><span aria-hidden="true">←</span> Retour au site public</a>
+            <a class="sidebar-link" href="/account/my-data"><span aria-hidden="true">📄</span> Mes données</a>
+            <a class="sidebar-link" href="/account/twofactor"><span aria-hidden="true">🔐</span> Sécurité (2FA)</a>
             <form method="post" action="/account/logout">@Html.AntiForgeryToken()<button class="sidebar-link sidebar-link-muted sidebar-logout" type="submit"><span aria-hidden="true">⏻</span> Se déconnecter</button></form>
         </div>
     </aside>

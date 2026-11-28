@@ -1,0 +1,82 @@
+@model Adhicom.Web.Areas.App.Controllers.TeamViewModel
+@{
+    ViewData["Title"] = "Équipe — " + ((Adhicom.Domain.Stores.Store?)ViewData["CurrentStore"])?.Name;
+    string RoleLabel(string r) => r switch { "owner" => "Propriétaire", "manager" => "Manager", _ => "Staff" };
+}
+<div class="page-head">
+    <div>
+        <h1 style="margin:0">👥 Équipe boutique</h1>
+        <p class="muted small" style="margin:.2rem 0 0">Gérez les accès. Rôles : <strong>Propriétaire</strong> (tout, y compris abonnement &amp; équipe) · <strong>Manager</strong> (tout sauf abonnement et équipe) · <strong>Staff</strong> (commandes &amp; clients, lecture seule ailleurs).</p>
+    </div>
+    <span class="badge @(Model.SeatsUsed >= Model.MaxSeats ? "badge-warn" : "badge-ok")">@Model.SeatsUsed / @Model.MaxSeats sièges — @Model.PlanName</span>
+</div>
+
+<div class="two-col" style="grid-template-columns:1.4fr 1fr;align-items:start;gap:1.2rem">
+    <div class="card" style="overflow:auto">
+        <h2 style="font-size:1rem;margin-top:0">Membres (@Model.Members.Count)</h2>
+        <table class="table" style="width:100%;font-size:.9rem">
+            <thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Depuis</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var m in Model.Members)
+                {
+                    <tr>
+                        <td><strong>@m.Name</strong></td>
+                        <td>@m.Email</td>
+                        <td>@if (m.Role == "owner") { <span class="badge badge-ok">Propriétaire</span> } else {
+                            <form method="post" action="/app/team/changerole/@m.MemberId" style="display:inline-flex;gap:.35rem;align-items:center">
+                                @Html.AntiForgeryToken()
+                                <select name="role" data-autosubmit aria-label="Rôle de @m.Name" style="padding:.25rem .4rem;font-size:.85rem">
+                                    @if (m.Role == "manager") { <option value="manager" selected>Manager</option><option value="staff">Staff</option> } else { <option value="manager">Manager</option><option value="staff" selected>Staff</option> }
+                                </select>
+                            </form>
+                        }</td>
+                        <td class="small">@m.CreatedAtUtc.ToString("dd/MM/yyyy")</td>
+                        <td>@if (m.Role != "owner") {
+                            <form method="post" action="/app/team/remove/@m.MemberId" style="display:inline" data-confirm="Retirer @m.Name de la boutique ?">
+                                @Html.AntiForgeryToken()
+                                <button class="btn btn-ghost btn-sm" type="submit" style="color:#B91C1C">Retirer</button>
+                            </form>
+                        }</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div>
+        <form method="post" action="/app/team/invite" class="card" style="display:flex;flex-direction:column;gap:.6rem">
+            @Html.AntiForgeryToken()
+            <h2 style="font-size:1rem;margin:0">Inviter un membre</h2>
+            <div><label for="email">E-mail *</label><input id="email" name="email" type="email" required placeholder="marie@example.com" autocomplete="email" /></div>
+            <div><label for="role">Rôle *</label>
+                <select id="role" name="role">
+                    <option value="staff">Staff — commandes &amp; clients</option>
+                    <option value="manager">Manager — presque tout (sauf abonnement &amp; équipe)</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" type="submit" style="align-self:flex-start">Envoyer l'invitation</button>
+            <p class="small muted" style="margin:0">Lien à usage unique valable 7 jours. Compte Adhicom requis — l'invité crée le sien gratuitement si besoin. @(Model.SeatsUsed >= Model.MaxSeats ? "Sièges épuisés : passez au plan supérieur." : "")</p>
+        </form>
+
+        @if (Model.Invitations.Count > 0)
+        {
+            <div class="card" style="margin-top:1rem">
+                <h2 style="font-size:1rem;margin-top:0">Invitations en attente (@Model.Invitations.Count)</h2>
+                @foreach (var inv in Model.Invitations)
+                {
+                    <div style="border:1px solid #E5E7EB;border-radius:12px;padding:.6rem .7rem;margin-bottom:.5rem;font-size:.88rem">
+                        <strong>@inv.Email</strong> — @RoleLabel(inv.Role)<br />
+                        <span class="small muted">Expire le @inv.ExpiresAtUtc.ToString("dd/MM/yyyy")</span>
+                        <div style="display:flex;gap:.4rem;margin-top:.4rem;align-items:center">
+                            <input type="text" readonly value="@inv.AcceptUrl" style="flex:1;font-size:.72rem;padding:.3rem .4rem" aria-label="Lien d'invitation" data-select-on-click />
+                            <form method="post" action="/app/team/revoke/@inv.Id" data-confirm="Révoquer cette invitation ?">
+                                @Html.AntiForgeryToken()
+                                <button class="btn btn-ghost btn-sm" type="submit" style="color:#B91C1C" title="Révoquer">✕</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

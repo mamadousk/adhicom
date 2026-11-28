@@ -18,8 +18,24 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Sentry (monitoring erreurs) — actif UNIQUEMENT si Sentry:Dsn / SENTRY_DSN est défini (sinon le SDK se désactive).
+// Aucune donnée personnelle envoyée (SendDefaultPii = false). Voir docs/operations.md.
+var sentryDsn = builder.Configuration["Sentry:Dsn"] ?? Environment.GetEnvironmentVariable("SENTRY_DSN");
+if (!string.IsNullOrWhiteSpace(sentryDsn))
+{
+    builder.WebHost.UseSentry(options =>
+    {
+        options.Dsn = sentryDsn;
+        options.Environment = builder.Environment.EnvironmentName;
+        options.TracesSampleRate = 0.1;
+        options.SendDefaultPii = false;
+    });
+}
 
 // ===================== Services =====================
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
@@ -86,6 +102,22 @@ builder.Services.AddControllersWithViews(options =>
 builder.Services.AddHealthChecks();
 builder.Services.AddOpenApi();
 
+// Limitation de débit (anti-spam / anti-abus) : 10 requêtes/minute par IP pour les formulaires publics
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, ct) =>
+    {
+        context.HttpContext.Response.ContentType = "text/plain; charset=utf-8";
+        context.HttpContext.Response.Headers.RetryAfter = "60";
+        await context.HttpContext.Response.WriteAsync("Trop de requêtes. Patientez une minute, puis réessayez.", ct);
+    };
+    options.AddPolicy("public-forms", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+});
+
 // Contexte par requête
 builder.Services.AddScoped<ITenantContext, HttpTenantContext>();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
@@ -112,12 +144,17 @@ builder.Services.AddScoped<IPaymentProviderRegistry, PaymentProviderRegistry>();
 builder.Services.AddScoped<IPaymentWebhookProcessor, PaymentWebhookProcessor>();
 
 builder.Services.AddScoped<IFileStorage, LocalFileStorage>();
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<IImageService, ImageService>();
+builder.Services.AddHttpClient("turnstile");
+builder.Services.AddScoped<ITurnstileService, TurnstileService>();
 if (string.IsNullOrWhiteSpace(builder.Configuration["Smtp:Host"]))
     builder.Services.AddSingleton<IEmailSender, LoggingEmailSender>();
 else
     builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
 
 builder.Services.AddHostedService<SubscriptionMaintenanceHostedService>();
+builder.Services.AddHostedService<OnboardingEmailHostedService>();
 
 var app = builder.Build();
 
@@ -175,6 +212,7 @@ app.UseStaticFiles(new StaticFileOptions
 app.UseMiddleware<HostResolutionMiddleware>();
 
 app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -225,6 +263,8 @@ app.MapControllerRoute(name: "faq", pattern: "faq", defaults: new { controller =
 app.MapControllerRoute(name: "cgu", pattern: "cgu", defaults: new { controller = "Home", action = "Cgu" });
 app.MapControllerRoute(name: "confidentialite", pattern: "confidentialite", defaults: new { controller = "Home", action = "Confidentialite" });
 app.MapControllerRoute(name: "contact", pattern: "contact", defaults: new { controller = "Contact", action = "Index" });
+
+app.MapControllerRoute(name: "suivi", pattern: "suivi", defaults: new { controller = "Tracking", action = "Index" });
 
 app.MapControllerRoute(
     name: "default",

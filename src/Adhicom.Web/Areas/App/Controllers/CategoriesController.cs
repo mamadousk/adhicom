@@ -35,6 +35,7 @@ public class CategoriesController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CategoryFormViewModel model)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         if (!ModelState.IsValid) return Redirect("/app/categories");
         var result = await _categories.CreateAsync(new Category
@@ -53,6 +54,7 @@ public class CategoriesController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(Guid id, CategoryFormViewModel model)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         var result = await _categories.UpdateAsync(new Category
         {
@@ -71,6 +73,7 @@ public class CategoriesController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(Guid id)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         var result = await _categories.DeleteAsync(id);
         TempData["Toast"] = result.Success ? "Catégorie supprimée." : result.Error;

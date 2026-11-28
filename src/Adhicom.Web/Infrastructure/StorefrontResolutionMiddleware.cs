@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
 
 namespace Adhicom.Web.Infrastructure;
 
@@ -18,12 +19,24 @@ public sealed class HostResolutionMiddleware
     private readonly RequestDelegate _next;
     private readonly ILogger<HostResolutionMiddleware> _logger;
     private readonly string _baseDomain;
+    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly Microsoft.Extensions.Caching.Memory.IMemoryCache? _cache;
+    private readonly string[] _hostAllowlist;
 
-    public HostResolutionMiddleware(RequestDelegate next, ILogger<HostResolutionMiddleware> logger, IConfiguration config)
+    public HostResolutionMiddleware(RequestDelegate next, ILogger<HostResolutionMiddleware> logger, IConfiguration config,
+        IServiceScopeFactory scopeFactory, Microsoft.Extensions.Caching.Memory.IMemoryCache? cache = null)
     {
         _next = next;
         _logger = logger;
         _baseDomain = (config["Adhicom:BaseDomain"] ?? "adhicom.com").ToLowerInvariant();
+        _scopeFactory = scopeFactory;
+        _cache = cache;
+        // Hôtes de confiance hors domaine racine (prévisualisations de plateforme, dev) : jamais 404.
+        // Configurer via Adhicom:HostAllowlist (suffixes séparés par des virgules).
+        _hostAllowlist = (config["Adhicom:HostAllowlist"] ?? "e2b.app,vercel.app,localhost")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(x => x.ToLowerInvariant().TrimStart('.'))
+            .ToArray();
     }
 
     public async Task InvokeAsync(HttpContext context)
@@ -32,6 +45,21 @@ public sealed class HostResolutionMiddleware
         var path = context.Request.Path.Value ?? "/";
 
         var isStatic = StaticPrefixes.Any(p => path.StartsWith(p, StringComparison.OrdinalIgnoreCase));
+
+        // Domaine personnalisé (CNAME → adhicom.com, Business) : résolution exacte via StoreDomains (cache 60 s)
+        if (!isStatic && !TryGetSubdomain(host, out _) && host != _baseDomain && host != $"www.{_baseDomain}" && host != "localhost"
+            && !System.Net.IPAddress.TryParse(host, out _) && !IsAllowlisted(host))
+        {
+            if (!await ResolveCustomDomainAsync(host, context))
+            {
+                context.Response.StatusCode = StatusCodes.Status404NotFound;
+                context.Response.ContentType = "text/plain; charset=utf-8";
+                await context.Response.WriteAsync($"Domaine {host} inconnu ou non vérifié. Configuration : CNAME vers {_baseDomain} puis validation depuis /app/domains.");
+                return;
+            }
+            await _next(context);
+            return;
+        }
 
         if (!isStatic && TryGetSubdomain(host, out var sub))
         {
@@ -72,6 +100,43 @@ public sealed class HostResolutionMiddleware
         };
     }
 
+    private bool IsAllowlisted(string host)
+        => _hostAllowlist.Any(a => host == a || host.EndsWith("." + a, StringComparison.Ordinal));
+
+    /// <summary>Vérifie en base qu'un domaine personnalisé vérifié correspond à une boutique active ; réécriture interne /storefront/{slug}.</summary>
+    private async Task<bool> ResolveCustomDomainAsync(string host, HttpContext context)
+    {
+        string? slug = null;
+        var cacheKey = $"custom-domain:{host}";
+        if (_cache is not null && _cache.TryGetValue(cacheKey, out string? cached)) slug = cached;
+        else
+        {
+            try
+            {
+                using var scope = _scopeFactory.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<Adhicom.Infrastructure.Persistence.AdhicomDbContext>();
+                var domain = await db.StoreDomains.AsNoTracking().FirstOrDefaultAsync(d => d.Domain == host && d.IsCustom && d.IsVerified);
+                if (domain is not null)
+                {
+                    var store = await db.Stores.AsNoTracking().FirstOrDefaultAsync(st => st.Id == domain.StoreId && st.Status == Domain.Stores.StoreStatus.Active);
+                    slug = store?.Slug;
+                }
+                if (_cache is not null) _cache.Set(cacheKey, slug, TimeSpan.FromSeconds(60));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Résolution du domaine personnalisé {Host} impossible", host);
+                return false;
+            }
+        }
+
+        if (slug is null) return false;
+        var path = context.Request.Path.Value ?? "/";
+        if (path.StartsWith("/storefront", StringComparison.OrdinalIgnoreCase)) return true; // déjà interne
+        context.Request.Path = RewriteStorefront(path, slug);
+        return true;
+    }
+
     private bool TryGetSubdomain(string host, out string subdomain)
     {
         subdomain = string.Empty;
@@ -107,7 +172,8 @@ public sealed class SecurityHeadersMiddleware
     {
         _next = next;
         // En développement (prévisualisation embarquée), on n'émet pas d'en-têtes anti-iframe.
-        _allowFraming = env.IsDevelopment() || env.IsEnvironment("Testing");
+        // En Testing, les en-têtes sont émis (ils sont vérifiés par les tests de sécurité).
+        _allowFraming = env.IsDevelopment();
     }
 
     public async Task InvokeAsync(HttpContext context)
@@ -123,7 +189,7 @@ public sealed class SecurityHeadersMiddleware
             {
                 var frameAncestors = _allowFraming ? "" : "; frame-ancestors 'self'";
                 headers["Content-Security-Policy"] =
-                    $"default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; form-action 'self'; base-uri 'self'{frameAncestors}";
+                    $"default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' https://challenges.cloudflare.com; font-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'self'{frameAncestors}";
             }
             return Task.CompletedTask;
         });

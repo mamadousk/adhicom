@@ -24,6 +24,7 @@ public class SettingsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SaveProfile(ProfileSettingsViewModel model)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         if (!ModelState.IsValid) { TempData["Toast"] = "Vérifiez les champs du formulaire."; TempData["ToastType"] = "error"; return Redirect("/app/settings"); }
 
@@ -51,6 +52,7 @@ public class SettingsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SaveAppearance(AppearanceSettingsViewModel model)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         if (!ModelState.IsValid) { TempData["Toast"] = "Couleurs invalides (format #RRGGBB)."; TempData["ToastType"] = "error"; return Redirect("/app/settings#apparence"); }
 
@@ -80,6 +82,7 @@ public class SettingsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SaveSeo(SeoSettingsViewModel model)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         var entity = ToSettingsEntity(model);
         await StoreService.UpdateSettingsAsync(CurrentStore.Id, entity);
@@ -91,6 +94,7 @@ public class SettingsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UploadLogo(IFormFile? logo)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         if (logo is null || logo.Length == 0) { TempData["Toast"] = "Aucun fichier sélectionné."; TempData["ToastType"] = "error"; return Redirect("/app/settings"); }
         try
@@ -120,6 +124,7 @@ public class SettingsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UploadBanner(IFormFile? banner)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         if (banner is null || banner.Length == 0) { TempData["Toast"] = "Aucun fichier sélectionné."; TempData["ToastType"] = "error"; return Redirect("/app/settings#apparence"); }
         try
@@ -157,6 +162,8 @@ public class SettingsController : MerchantControllerBase
         SocialTiktok = model.SocialTiktok,
         SocialYoutube = model.SocialYoutube,
         DeliveryInfo = model.DeliveryInfo,
+        AboutText = string.IsNullOrWhiteSpace(model.AboutText) ? null : model.AboutText.Trim(),
+        ReturnsText = string.IsNullOrWhiteSpace(model.ReturnsText) ? null : model.ReturnsText.Trim(),
         ContactPhone = model.ContactPhone,
         FreeShippingOver = model.FreeShippingOver,
         LowStockThreshold = model.LowStockThreshold
@@ -200,6 +207,8 @@ public class SettingsController : MerchantControllerBase
             SocialTiktok = s?.SocialTiktok,
             SocialYoutube = s?.SocialYoutube,
             DeliveryInfo = s?.DeliveryInfo,
+            AboutText = s?.AboutText,
+            ReturnsText = s?.ReturnsText,
             ContactPhone = s?.ContactPhone,
             FreeShippingOver = s?.FreeShippingOver,
             LowStockThreshold = s?.LowStockThreshold ?? 5

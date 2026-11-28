@@ -17,6 +17,9 @@ public interface IStoreService
     /// <summary>Vérifie que l'utilisateur est membre de la boutique (contrôle d'autorisation serveur).</summary>
     Task<bool> IsMemberAsync(Guid userId, Guid storeId, CancellationToken ct = default);
 
+    /// <summary>Rôle de l'utilisateur dans la boutique (« owner », « manager », « staff ») — null si non membre.</summary>
+    Task<string?> GetMemberRoleAsync(Guid userId, Guid storeId, CancellationToken ct = default);
+
     /// <summary>Met à jour le profil public et l'apparence de la boutique.</summary>
     Task<OperationResult> UpdateProfileAsync(Guid storeId, Store profile, CancellationToken ct = default);
 

@@ -44,17 +44,21 @@ public class ContactController : Controller
 {
     private readonly ISupportService _support;
     private readonly ICurrentUser _currentUser;
+    private readonly Adhicom.Application.Common.ITurnstileService _turnstile;
 
-    public ContactController(ISupportService support, ICurrentUser currentUser)
-        => (_support, _currentUser) = (support, currentUser);
+    public ContactController(ISupportService support, ICurrentUser currentUser, Adhicom.Application.Common.ITurnstileService turnstile)
+        => (_support, _currentUser, _turnstile) = (support, currentUser, turnstile);
 
     [HttpGet]
     public IActionResult Index() => View(new ContactViewModel());
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("public-forms")]
     public async Task<IActionResult> Index(ContactViewModel model, CancellationToken ct)
     {
+        if (_turnstile.IsEnabled && !await _turnstile.ValidateAsync(Request.Form["cf-turnstile-response"].ToString(), HttpContext.Connection.RemoteIpAddress?.ToString(), ct))
+            ModelState.AddModelError(string.Empty, "Vérification anti-robot échouée. Rechargez la page et réessayez.");
         if (!ModelState.IsValid) return View(model);
         await _support.CreateTicketAsync(_currentUser.UserId, null, model.Subject, model.Message, model.Name, model.Email, ct);
         TempData["Toast"] = "Votre message a bien été envoyé. Notre équipe vous répond dans les meilleurs délais.";

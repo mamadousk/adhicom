@@ -21,6 +21,9 @@ public interface ISubscriptionLimitService
     Task<bool> CanUsePremiumThemesAsync(Guid userId, CancellationToken ct = default);
     Task<bool> CanExportCustomersAsync(Guid userId, CancellationToken ct = default);
     Task<bool> CanAccessAdvancedAnalyticsAsync(Guid userId, CancellationToken ct = default);
+    Task<bool> CanUseCouponsAsync(Guid userId, CancellationToken ct = default);
+    Task<bool> CanUseReviewsAsync(Guid userId, CancellationToken ct = default);
+    Task<bool> CanAccessCustomDomainAsync(Guid userId, CancellationToken ct = default);
 }
 
 /// <summary>Cycle de vie des abonnements : échéance, période de grâce, réactivation. Aucune donnée supprimée.</summary>

@@ -31,6 +31,25 @@ public interface ITenantContext
 }
 
 /// <summary>Stockage objet des fichiers (images). Implémentation par défaut : disque local ; S3/compatible en production.</summary>
+/// <summary>Résultat du traitement d'une image produit : version principale (max 1600 px, WebP) et vignette (max 480 px, WebP).</summary>
+public sealed record ProcessedImage(byte[] MainWebp, byte[] ThumbWebp, int Width, int Height);
+
+public interface IImageService
+{
+    /// <summary>Décode un JPEG/PNG/WebP, redimensionne (sans agrandir) et ré-encode en WebP. Lève InvalidOperationException si l'image est illisible.</summary>
+    Task<ProcessedImage> ProcessAsync(Stream content, string contentType, CancellationToken cancellationToken = default);
+}
+
+public interface ITurnstileService
+{
+    /// <summary>Vrai si Turnstile est configuré (Adhicom:Turnstile:SecretKey).</summary>
+    bool IsEnabled { get; }
+    /// <summary>Clef publique pour le widget (null si désactivé).</summary>
+    string? SiteKey { get; }
+    /// <summary>Vérifie le token côté siteverify. Renvoie true si désactivé (no-op) ou si Cloudflare accepte.</summary>
+    Task<bool> ValidateAsync(string? token, string? remoteIp, CancellationToken cancellationToken = default);
+}
+
 public interface IFileStorage
 {
     /// <summary>Enregistre un fichier et retourne son URL publique relative (ex. "/uploads/x/y.jpg").</summary>

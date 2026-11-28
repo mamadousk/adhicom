@@ -30,3 +30,12 @@
         </table></div>
     </div>
 </div>
+
+<div class="card" style="border-left:4px solid #B91C1C;margin-top:1rem">
+    <h3 style="font-size:1rem;margin-top:0">🔒 Données personnelles (RGPD)</h3>
+    <p class="small muted" style="margin:.2rem 0 .6rem">Anonymise le nom, le téléphone, l'e-mail, la ville, l'adresse et les instructions de livraison de cette fiche client et de ses instantanés de commande. L'historique financier (totaux, statuts) est conservé. Action irréversible.</p>
+    <form method="post" action="/app/customers/anonymize/@Model.Id" data-confirm="Anonymiser définitivement les données personnelles de ce client ?">
+        @Html.AntiForgeryToken()
+        <button class="btn btn-ghost btn-sm" type="submit" style="color:#B91C1C">Anonymiser les données personnelles</button>
+    </form>
+</div>

@@ -23,7 +23,8 @@ public record PlaceOrderCommand(
     string? CustomerAddress,
     string? CustomerInstructions,
     string PaymentMethod,
-    Guid? ShippingMethodId = null);
+    Guid? ShippingMethodId = null,
+    string? CouponCode = null);
 
 public record PlaceOrderResult(Guid OrderId, string OrderNumber, string PaymentMethod, string? WhatsAppRedirectUrl);
 

@@ -1,0 +1,75 @@
+@model Adhicom.Web.ViewModels.TrackingViewModel
+@{
+    ViewData["Title"] = "Suivre ma commande — Adhicom";
+    ViewData["MetaDescription"] = "Suivez l'état de votre commande Adhicom en quelques secondes : numéro de commande et téléphone utilisés lors de l'achat.";
+}
+<section class="section">
+    <div class="container-narrow" style="max-width:620px">
+        <div style="text-align:center;margin-bottom:1.2rem">
+            <div style="font-size:2.2rem">📦</div>
+            <h1 style="margin:.3rem 0">Suivre ma commande</h1>
+            <p class="muted">Entrez le numéro de commande (ex. <strong>AHC-20261126-4F8K2</strong>) et le téléphone utilisé à l'achat.</p>
+        </div>
+
+        <form method="post" action="/suivi" class="card">
+            @Html.AntiForgeryToken()
+            @if (!ViewContext.ModelState.IsValid)
+            {
+                <div class="alert alert-error" role="alert"><div asp-validation-summary="All"></div></div>
+            }
+            <div class="form-group">
+                <label for="OrderNumber">Numéro de commande</label>
+                <input id="OrderNumber" name="OrderNumber" type="text" value="@Model.Form.OrderNumber" placeholder="AHC-AAAAMMJJ-XXXXX" autocomplete="off" required />
+            </div>
+            <div class="form-group">
+                <label for="CustomerPhone">Téléphone</label>
+                <input id="CustomerPhone" name="CustomerPhone" type="tel" value="@Model.Form.CustomerPhone" placeholder="+243 81 000 0000" autocomplete="tel" required />
+            </div>
+            <button class="btn btn-primary btn-block btn-lg" type="submit">Rechercher ma commande</button>
+        </form>
+
+        @if (Model.Searched && !Model.Found)
+        {
+            <div class="alert alert-error" role="alert" style="margin-top:1rem">
+                <strong>Aucune commande trouvée.</strong><br />
+                Vérifiez le numéro et le téléphone utilisés lors de la commande, ou contactez la boutique.
+            </div>
+        }
+
+        @if (Model.Found)
+        {
+            <div class="card" style="margin-top:1rem">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
+                    <div>
+                        <span class="small muted">Commande</span><br />
+                        <strong style="font-size:1.1rem;letter-spacing:1px">@Model.OrderNumber</strong>
+                        <div class="small muted">@Model.CreatedAtUtc?.ToString("dd MMMM yyyy à HH:mm") UTC — @Model.StoreName</div>
+                    </div>
+                    <span class="badge @(Model.IsCancelled || Model.IsReturned ? "badge-warn" : "badge-ok")">@Model.StatusLabel</span>
+                </div>
+                <p class="small" style="margin:.7rem 0 0">@Model.ItemCount article(s) — Total : <strong>@Model.Total.ToString("N2") @Model.Currency</strong></p>
+
+                @if (Model.IsCancelled)
+                {
+                    <p class="small" style="margin:.6rem 0 0;color:#B91C1C">Cette commande a été annulée ou refusée. Contactez la boutique pour plus de détails.</p>
+                }
+                else if (Model.IsReturned)
+                {
+                    <p class="small" style="margin:.6rem 0 0;color:#B45309">Cette commande a été retournée. Contactez la boutique pour les modalités de remboursement.</p>
+                }
+                else
+                {
+                    <ol class="tracking-steps">
+                        @foreach (var step in Model.Timeline)
+                        {
+                            <li class="@(step.State == 1 ? "done" : step.State == 2 ? "current" : "")">
+                                @step.Label
+                                @if (step.At is not null) { <span class="small muted"> — @step.At.Value.ToString("dd/MM à HH:mm")</span> }
+                            </li>
+                        }
+                    </ol>
+                }
+            </div>
+        }
+    </div>
+</section>

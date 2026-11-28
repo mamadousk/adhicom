@@ -1,0 +1,22 @@
+@model Adhicom.Web.ViewModels.TwoFactorLoginViewModel
+@{ ViewData["Title"] = "Vérification 2FA — Adhicom"; var returnUrl = ViewData["ReturnUrl"] as string; }
+<section class="section">
+    <div class="container-narrow" style="max-width:480px">
+        <div style="text-align:center;margin-bottom:1.2rem">
+            <div style="font-size:2rem">🔐</div>
+            <h1 style="margin-top:.5rem">Vérification en deux étapes</h1>
+            <p class="muted">Entrez le code à 6 chiffres de votre application authenticator.</p>
+        </div>
+        <form method="post" action="/account/login-2fa" class="card">
+            @Html.AntiForgeryToken()
+            @if (!string.IsNullOrEmpty(returnUrl)) { <input type="hidden" name="returnUrl" value="@returnUrl" /> }
+            @if (!ViewContext.ModelState.IsValid) { <div class="alert alert-error" role="alert"><div asp-validation-summary="All"></div></div> }
+            <div class="form-group"><label for="Code">Code à 6 chiffres</label><input id="Code" name="Code" type="text" inputmode="numeric" pattern="[0-9 ]*" maxlength="12" autocomplete="one-time-code" autofocus required placeholder="123 456" style="letter-spacing:.4em;font-size:1.2rem;text-align:center" /></div>
+            <div class="form-group" style="display:flex;justify-content:space-between;align-items:center">
+                <label style="margin:0;font-weight:500"><input type="checkbox" name="RememberMe" value="true" style="width:auto;margin-right:.4rem" /> Appareil de confiance 30 jours</label>
+                <a class="small" href="/account/forgot-password">Problème d'accès ?</a>
+            </div>
+            <button class="btn btn-primary btn-block btn-lg" type="submit">Valider</button>
+        </form>
+    </div>
+</section>
