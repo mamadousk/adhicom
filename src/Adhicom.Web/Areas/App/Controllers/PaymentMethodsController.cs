@@ -30,6 +30,7 @@ public class PaymentMethodsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Update(string method, bool enabled, string? publicInstructions, string? publicMerchantCode)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         if (!PaymentMethods.All.Split(',').Contains(method)) return BadRequest();
 

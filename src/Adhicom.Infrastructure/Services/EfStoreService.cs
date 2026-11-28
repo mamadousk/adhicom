@@ -102,6 +102,12 @@ public sealed class EfStoreService : IStoreService
         }
     }
 
+    public async Task<string?> GetMemberRoleAsync(Guid userId, Guid storeId, CancellationToken ct = default)
+    {
+        using (_tenant.BypassScope())
+            return await _db.StoreMembers.AsNoTracking().Where(m => m.StoreId == storeId && m.UserId == userId).Select(m => (string?)m.Role).FirstOrDefaultAsync(ct);
+    }
+
     public async Task<bool> IsMemberAsync(Guid userId, Guid storeId, CancellationToken ct = default)
     {
         using (_tenant.BypassScope())

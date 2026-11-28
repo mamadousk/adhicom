@@ -117,3 +117,13 @@ document.querySelectorAll('img.logo-img, img.banner-img, img.lazy-img').forEach(
 document.querySelectorAll('[data-print]').forEach(function (btn) {
   btn.addEventListener('click', function () { window.print(); });
 });
+
+// Auto-submit des <select data-autosubmit> (back-office)
+document.querySelectorAll('select[data-autosubmit]').forEach(function (sel) {
+  sel.addEventListener('change', function () { if (sel.form) sel.form.submit(); });
+});
+
+// Sélectionner tout au clic sur les liens copiables (data-select-on-click)
+document.querySelectorAll('input[data-select-on-click]').forEach(function (input) {
+  input.addEventListener('click', function () { input.select(); });
+});

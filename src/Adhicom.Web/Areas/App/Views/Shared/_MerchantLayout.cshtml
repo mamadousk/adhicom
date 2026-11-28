@@ -44,6 +44,10 @@
         <a class="sidebar-link @Active("/app/coupons")" href="/app/coupons">🎟️ Codes promo</a>
         <a class="sidebar-link @Active("/app/reviews")" href="/app/reviews">⭐ Avis clients</a>
         <a class="sidebar-link @Active("/app/analytics")" href="/app/analytics">📊 Analytiques</a>
+        @if (string.IsNullOrEmpty((string?)ViewData["CurrentRole"]) || (string?)ViewData["CurrentRole"] == "owner")
+        {
+            <a class="sidebar-link @Active("/app/team")" href="/app/team">👥 Équipe</a>
+        }
 
         <div class="sidebar-section">Votre boutique</div>
         <a class="sidebar-link @Active("/app/settings")" href="/app/settings">🎨 Apparence &amp; profil</a>

@@ -122,6 +122,7 @@ public class AccountController : Controller
             "Votre compte est créé. Créez maintenant votre boutique en quelques minutes.", "/app/stores/create");
 
         _logger.LogInformation("Nouvelle inscription : {Email}", model.Email);
+        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) return LocalRedirect(returnUrl);
         return Redirect("/app/stores/create");
     }
 

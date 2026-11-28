@@ -51,6 +51,7 @@ public class ProductsController : MerchantControllerBase
     [HttpGet]
     public async Task<IActionResult> Create()
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         await LoadCategoriesAsync();
         return View(new ProductFormViewModel { Status = ProductStatus.Active });
@@ -60,6 +61,7 @@ public class ProductsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ProductFormViewModel model, IFormFileCollection? images)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         if (!ModelState.IsValid) { await LoadCategoriesAsync(); return View(model); }
 
@@ -93,6 +95,7 @@ public class ProductsController : MerchantControllerBase
     [HttpGet]
     public async Task<IActionResult> Edit(Guid id)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         var product = await _db.Products.Include(p => p.Images).FirstOrDefaultAsync(p => p.Id == id && p.StoreId == CurrentStore.Id);
         if (product is null) return NotFound();
@@ -118,6 +121,7 @@ public class ProductsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(Guid id, ProductFormViewModel model, IFormFileCollection? images)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         if (!ModelState.IsValid)
         {
@@ -147,6 +151,7 @@ public class ProductsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Archive(Guid id)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         await _products.ArchiveAsync(id);
         TempData["Toast"] = "Produit archivé (le produit reste visible dans l'historique des commandes).";
@@ -157,6 +162,7 @@ public class ProductsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> TogglePublish(Guid id)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         var product = await _db.Products.FirstOrDefaultAsync(p => p.Id == id && p.StoreId == CurrentStore.Id);
         if (product is not null)
@@ -168,6 +174,7 @@ public class ProductsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetPrimaryImage(Guid productId, Guid imageId)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         var images = await _db.ProductImages.Where(i => i.ProductId == productId && i.StoreId == CurrentStore.Id).ToListAsync();
         if (images.All(i => i.ProductId == productId))
@@ -182,6 +189,7 @@ public class ProductsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteImage(Guid productId, Guid imageId)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         var image = await _db.ProductImages.FirstOrDefaultAsync(i => i.Id == imageId && i.ProductId == productId && i.StoreId == CurrentStore.Id);
         if (image is not null)

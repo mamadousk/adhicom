@@ -36,6 +36,7 @@ public class ReviewsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Approve(Guid id, CancellationToken ct)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         if (!await Limits.CanUseReviewsAsync(CurrentUserId, ct))
         {
@@ -56,6 +57,7 @@ public class ReviewsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Reject(Guid id, CancellationToken ct)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         if (!await Limits.CanUseReviewsAsync(CurrentUserId, ct))
         {
@@ -76,6 +78,7 @@ public class ReviewsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         if (!await Limits.CanUseReviewsAsync(CurrentUserId, ct))
         {

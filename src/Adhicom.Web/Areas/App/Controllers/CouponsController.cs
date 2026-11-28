@@ -38,6 +38,7 @@ public class CouponsController : MerchantControllerBase
     public async Task<IActionResult> Create(string code, string? description, string type, decimal value,
         decimal? minSubtotal, DateTime? startsAt, DateTime? expiresAt, int? maxUses, CancellationToken ct)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         if (!await Limits.CanUseCouponsAsync(CurrentUserId, ct))
         {
@@ -92,6 +93,7 @@ public class CouponsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Toggle(Guid id, CancellationToken ct)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         if (!await Limits.CanUseCouponsAsync(CurrentUserId, ct))
         {
@@ -112,6 +114,7 @@ public class CouponsController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         if (!await Limits.CanUseCouponsAsync(CurrentUserId, ct))
         {

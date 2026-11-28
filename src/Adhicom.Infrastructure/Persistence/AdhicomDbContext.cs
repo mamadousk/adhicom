@@ -38,6 +38,7 @@ public class AdhicomDbContext : IdentityDbContext<ApplicationUser, IdentityRole,
     public DbSet<StoreSettings> StoreSettings => Set<StoreSettings>();
     public DbSet<StoreDomain> StoreDomains => Set<StoreDomain>();
     public DbSet<StoreMember> StoreMembers => Set<StoreMember>();
+    public DbSet<StoreInvitation> StoreInvitations => Set<StoreInvitation>();
 
     // Catalogue
     public DbSet<Category> Categories => Set<Category>();
@@ -139,6 +140,15 @@ public class AdhicomDbContext : IdentityDbContext<ApplicationUser, IdentityRole,
             e.ToTable("StoreMembers");
             e.HasIndex(x => new { x.StoreId, x.UserId }).IsUnique();
             e.Property(x => x.Role).HasMaxLength(32);
+        });
+        modelBuilder.Entity<StoreInvitation>(e =>
+        {
+            e.ToTable("StoreInvitations");
+            e.Property(x => x.Email).HasMaxLength(256).IsRequired();
+            e.Property(x => x.Role).HasMaxLength(20).IsRequired();
+            e.Property(x => x.Token).HasMaxLength(64).IsRequired();
+            e.HasIndex(x => x.Token).IsUnique();
+            e.HasIndex(x => new { x.StoreId, x.Email });
         });
 
         // ===== Catalogue =====
@@ -412,6 +422,7 @@ public class AdhicomDbContext : IdentityDbContext<ApplicationUser, IdentityRole,
         TenantFilter<StoreSettings>(modelBuilder);
         TenantFilter<StoreDomain>(modelBuilder);
         TenantFilter<StoreMember>(modelBuilder);
+        TenantFilter<StoreInvitation>(modelBuilder);
         TenantFilter<Category>(modelBuilder);
         TenantFilter<Product>(modelBuilder);
         TenantFilter<ProductImage>(modelBuilder);

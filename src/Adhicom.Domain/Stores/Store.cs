@@ -76,3 +76,17 @@ public class StoreMember : AuditableEntity
     public Guid UserId { get; set; }
     public string Role { get; set; } = "owner";        // owner (extensible : manager, seller...)
 }
+
+/// <summary>Invitation à rejoindre une boutique (lien à token, valable 7 jours).</summary>
+public class StoreInvitation : TenantEntity
+{
+    public Guid StoreId { get; set; }
+    public Store? Store { get; set; }
+    public required string Email { get; set; }          // e-mail invité (normalisé)
+    public required string Role { get; set; } = "staff"; // manager | staff
+    public required string Token { get; set; }           // Usage unique
+    public Guid InvitedByUserId { get; set; }
+    public DateTime ExpiresAtUtc { get; set; } = DateTime.UtcNow.AddDays(7);
+    public DateTime? AcceptedAtUtc { get; set; }
+    public Guid? AcceptedByUserId { get; set; }
+}

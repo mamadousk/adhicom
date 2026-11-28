@@ -54,6 +54,7 @@ public class CustomersController : MerchantControllerBase
     [HttpGet]
     public async Task<IActionResult> Export()
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
 
         var canExport = await Limits.CanExportCustomersAsync(CurrentUserId);
@@ -86,6 +87,7 @@ public class CustomersController : MerchantControllerBase
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Anonymize(Guid id)
     {
+        if (RequireCanManage() is { } forbidden) return forbidden;
         if (CurrentStore is null) return Redirect("/app/stores/create");
         var customer = await _db.Customers.FirstOrDefaultAsync(c => c.Id == id && c.StoreId == CurrentStore.Id);
         if (customer is null) return NotFound();

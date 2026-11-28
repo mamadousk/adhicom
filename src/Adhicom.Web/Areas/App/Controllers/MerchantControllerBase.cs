@@ -26,7 +26,24 @@ public abstract class MerchantControllerBase : Controller
     protected ISubscriptionLimitService Limits { get; }
 
     protected Store? CurrentStore { get; private set; }
+    /// <summary>Rôle de l'utilisateur courant dans la boutique active : « owner », « manager », « staff » (null si aucune boutique).</summary>
+    protected string? CurrentRole { get; private set; }
+    protected bool IsOwner => CurrentRole == "owner";
+    protected bool CanManage => CurrentRole is "owner" or "manager"; // tout sauf abonnement et gestion d'équipe
     protected Guid CurrentUserId => CurrentUserCtx.UserId!.Value;
+
+    protected IActionResult? RequireCanManage(string message = "Action réservée au propriétaire et aux managers.")
+        => CanManage ? null : Forbidden(message);
+
+    protected IActionResult? RequireOwner(string message = "Action réservée au propriétaire de la boutique.")
+        => IsOwner ? null : Forbidden(message);
+
+    private IActionResult Forbidden(string message)
+    {
+        TempData["Toast"] = message;
+        TempData["ToastType"] = "error";
+        return Redirect("/app");
+    }
 
     protected MerchantControllerBase(IStoreService storeService, ITenantContext tenant, ICurrentUser currentUser, INotificationService notifications, ISubscriptionLimitService limits)
         => (StoreService, Tenant, CurrentUserCtx, Notifications, Limits) = (storeService, tenant, currentUser, notifications, limits);
@@ -48,10 +65,14 @@ public abstract class MerchantControllerBase : Controller
             ? myStores.First(s => s.Id == active)
             : myStores.FirstOrDefault();
 
+        // Rôle dans la boutique active (autorisation fine)
+        CurrentRole = CurrentStore is null ? null : await StoreService.GetMemberRoleAsync(userId.Value, CurrentStore.Id);
+
         // Le tenant est LE SEUL filtre appliqué aux requêtes de boutique
         Tenant.SetStore(CurrentStore?.Id, bypass: CurrentStore is null);
 
         ViewData["CurrentStore"] = CurrentStore;
+        ViewData["CurrentRole"] = CurrentRole;
         ViewData["MyStores"] = myStores;
         ViewData["UnreadNotifications"] = await Notifications.GetUnreadCountAsync(userId.Value);
 
