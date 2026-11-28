@@ -1,71 +1,71 @@
 @model List<Adhicom.Domain.Stores.StoreDomain>
 @{
-    var store = (Adhicom.Domain.Stores.Store?)ViewData["CurrentStore"];
-    var baseDomain = (string?)ViewData["BaseDomain"] ?? "adhicom.com";
-    ViewData["Title"] = "Domaines — " + store?.Name;
-    var locked = ViewData["PlanLocked"] as bool? == true;
+  var store = (Adhicom.Domain.Stores.Store?)ViewData["CurrentStore"];
+  var baseDomain = (string?)ViewData["BaseDomain"] ?? "adhicom.com";
+  ViewData["Title"] = "Domaines — " + store?.Name;
+  var locked = ViewData["PlanLocked"] as bool? == true;
 }
 <div class="page-head">
-    <div>
-        <h1 style="margin:0">🌐 Domaines</h1>
-        <p class="muted small" style="margin:.2rem 0 0">Votre sous-domaine <strong>@store?.Slug.@baseDomain</strong> est actif. Le plan Business ajoute un domaine personnalisé (ex. <code>www.maboutique.cd</code>).</p>
-    </div>
+  <div>
+    <h1 style="margin:0">@Icons.Render("globe", 16) Domaines</h1>
+    <p class="muted small" style="margin:.2rem 0 0">Votre sous-domaine <strong>@store?.Slug.@baseDomain</strong> est actif. Le plan Business ajoute un domaine personnalisé (ex. <code>www.maboutique.cd</code>).</p>
+  </div>
 </div>
 
 @if (locked)
 {
-    <div class="card" style="border-left:4px solid var(--accent);margin-bottom:1rem;background:#FFFBEB">
-        <strong>🔒 Fonctionnalité Business</strong>
-        <p class="small muted" style="margin:.35rem 0 0">Votre plan @ViewData["PlanName"] n'inclut pas les domaines personnalisés. <a href="/app/subscription" style="color:var(--green-800);font-weight:600">Passer au plan Business →</a></p>
-    </div>
+  <div class="card" style="border-left:4px solid var(--accent);margin-bottom:1rem;background:#FFFBEB">
+    <strong>@Icons.Render("lock", 16) Fonctionnalité Business</strong>
+    <p class="small muted" style="margin:.35rem 0 0">Votre plan @ViewData["PlanName"] n'inclut pas les domaines personnalisés. <a href="/app/subscription" style="color:var(--green-800);font-weight:600">Passer au plan Business →</a></p>
+  </div>
 }
 
 <div class="two-col" style="grid-template-columns:1.3fr 1fr;align-items:start;gap:1.2rem">
-    <div class="card">
-        <h2 style="font-size:1rem;margin-top:0">Vos domaines</h2>
-        <table class="table" style="width:100%;font-size:.9rem">
-            <thead><tr><th>Domaine</th><th>Type</th><th>État</th><th></th></tr></thead>
-            <tbody>
-                @foreach (var d in Model)
-                {
-                    <tr>
-                        <td><strong>@d.Domain</strong></td>
-                        <td>@(d.IsCustom ? "Personnalisé" : "Sous-domaine Adhicom")</td>
-                        <td>@(d.IsCustom ? (d.IsVerified ? Html.Raw("<span class=\"badge badge-ok\">● Vérifié</span>") : Html.Raw("<span class=\"badge badge-warn\">En attente CNAME</span>")) : Html.Raw("<span class=\"badge badge-ok\">Actif</span>"))</td>
-                        <td style="white-space:nowrap">
-                            @if (d.IsCustom)
-                            {
-                                @if (!d.IsVerified)
-                                {
-                                    <form method="post" action="/app/domains/verify/@d.Id" style="display:inline">@Html.AntiForgeryToken()<button class="btn btn-ghost btn-sm" type="submit">Vérifier</button></form>
-                                }
-                                <form method="post" action="/app/domains/delete/@d.Id" style="display:inline" data-confirm="Supprimer @d.Domain ?">@Html.AntiForgeryToken()<button class="btn btn-ghost btn-sm" type="submit" style="color:#B91C1C">Retirer</button></form>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-
-    <div>
-        @if (!locked)
+  <div class="card">
+    <h2 style="font-size:1rem;margin-top:0">Vos domaines</h2>
+    <table class="table" style="width:100%;font-size:.9rem">
+      <thead><tr><th>Domaine</th><th>Type</th><th>État</th><th></th></tr></thead>
+      <tbody>
+        @foreach (var d in Model)
         {
-            <form method="post" action="/app/domains/add" class="card" style="display:flex;flex-direction:column;gap:.6rem">
-                @Html.AntiForgeryToken()
-                <h2 style="font-size:1rem;margin:0">Ajouter un domaine</h2>
-                <div><label for="domain">Domaine *</label><input id="domain" name="domain" type="text" required placeholder="www.maboutique.cd" autocapitalize="none" autocorrect="off" spellcheck="false" /></div>
-                <button class="btn btn-primary" type="submit" style="align-self:flex-start">Ajouter</button>
-            </form>
-            <div class="card" style="margin-top:1rem">
-                <h2 style="font-size:.95rem;margin-top:0">📋 Configuration chez votre registrar</h2>
-                <ol class="small" style="padding-left:1.2rem;line-height:1.9;margin:0">
-                    <li>Ajoutez un enregistrement <strong>CNAME</strong> : <code>www → @baseDomain</code><br /><span class="muted">Domaine racine (<code>maboutique.cd</code>) : utilisez un enregistrement ALIAS/ANAME/flatten, ou un <code>A</code> vers l'IP de la plateforme, selon votre fournisseur.</span></li>
-                    <li>Attendez la propagation DNS (5 min – 24 h).</li>
-                    <li>Cliquez sur <strong>Vérifier</strong> — la boutique se sert instantanément sur le domaine une fois vérifié.</li>
-                </ol>
-                <p class="small muted" style="margin:.5rem 0 0">Le certificat TLS est provisionné par la passerelle en bordure de réseau (voir <code>docs/operations.md</code>). Votre sous-domaine reste utilisable pendant et après la vérification.</p>
-            </div>
+          <tr>
+            <td><strong>@d.Domain</strong></td>
+            <td>@(d.IsCustom ? "Personnalisé" : "Sous-domaine Adhicom")</td>
+            <td>@(d.IsCustom ? (d.IsVerified ? Html.Raw("<span class=\"badge badge-ok\"><span class=\"live-dot\"></span>Vérifié</span>") : Html.Raw("<span class=\"badge badge-warn\">En attente CNAME</span>")) : Html.Raw("<span class=\"badge badge-ok\">Actif</span>"))</td>
+            <td style="white-space:nowrap">
+              @if (d.IsCustom)
+              {
+                @if (!d.IsVerified)
+                {
+                  <form method="post" action="/app/domains/verify/@d.Id" style="display:inline">@Html.AntiForgeryToken()<button class="btn btn-ghost btn-sm" type="submit">Vérifier</button></form>
+                }
+                <form method="post" action="/app/domains/delete/@d.Id" style="display:inline" data-confirm="Supprimer @d.Domain ?">@Html.AntiForgeryToken()<button class="btn btn-ghost btn-sm" type="submit" style="color:#B91C1C">Retirer</button></form>
+              }
+            </td>
+          </tr>
         }
-    </div>
+      </tbody>
+    </table>
+  </div>
+
+  <div>
+    @if (!locked)
+    {
+      <form method="post" action="/app/domains/add" class="card" style="display:flex;flex-direction:column;gap:.6rem">
+        @Html.AntiForgeryToken()
+        <h2 style="font-size:1rem;margin:0">Ajouter un domaine</h2>
+        <div><label for="domain">Domaine *</label><input id="domain" name="domain" type="text" required placeholder="www.maboutique.cd" autocapitalize="none" autocorrect="off" spellcheck="false" /></div>
+        <button class="btn btn-primary" type="submit" style="align-self:flex-start">Ajouter</button>
+      </form>
+      <div class="card" style="margin-top:1rem">
+        <h2 style="font-size:.95rem;margin-top:0">@Icons.Render("file-text", 16) Configuration chez votre registrar</h2>
+        <ol class="small" style="padding-left:1.2rem;line-height:1.9;margin:0">
+          <li>Ajoutez un enregistrement <strong>CNAME</strong> : <code>www → @baseDomain</code><br /><span class="muted">Domaine racine (<code>maboutique.cd</code>) : utilisez un enregistrement ALIAS/ANAME/flatten, ou un <code>A</code> vers l'IP de la plateforme, selon votre fournisseur.</span></li>
+          <li>Attendez la propagation DNS (5 min – 24 h).</li>
+          <li>Cliquez sur <strong>Vérifier</strong> — la boutique se sert instantanément sur le domaine une fois vérifié.</li>
+        </ol>
+        <p class="small muted" style="margin:.5rem 0 0">Le certificat TLS est provisionné par la passerelle en bordure de réseau (voir <code>docs/operations.md</code>). Votre sous-domaine reste utilisable pendant et après la vérification.</p>
+      </div>
+    }
+  </div>
 </div>

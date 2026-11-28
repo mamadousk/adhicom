@@ -1,60 +1,60 @@
 @model Adhicom.Web.ViewModels.ConfirmationViewModel
 @{
-    var order = Model.Order;
-    var store = Model.Store;
-    ViewData["Title"] = $"Commande {order.OrderNumber} confirmée — {store.Name}";
+  var order = Model.Order;
+  var store = Model.Store;
+  ViewData["Title"] = $"Commande {order.OrderNumber} confirmée — {store.Name}";
 }
 <div class="confirm-box">
-    <div style="font-size:3rem">✅</div>
-    <h1 style="color:var(--shop-primary);font-size:1.5rem;margin:.4rem 0">Merci, @order.CustomerName !</h1>
-    <p class="muted" style="margin:0">Votre commande est enregistrée. Le commerçant va la confirmer — vous serez contacté·e au <strong>@order.CustomerPhone</strong>.</p>
-    <div class="confirm-number" data-copy="@order.OrderNumber" title="Cliquez pour copier">@order.OrderNumber</div>
-    <p class="small muted">Conservez ce numéro — il suivra votre commande.</p>
+  <div style="font-size:3rem">@Icons.Render("check-circle", 44)</div>
+  <h1 style="color:var(--shop-primary);font-size:1.5rem;margin:.4rem 0">Merci, @order.CustomerName !</h1>
+  <p class="muted" style="margin:0">Votre commande est enregistrée. Le commerçant va la confirmer — vous serez contacté·e au <strong>@order.CustomerPhone</strong>.</p>
+  <div class="confirm-number" data-copy="@order.OrderNumber" title="Cliquez pour copier">@order.OrderNumber</div>
+  <p class="small muted">Conservez ce numéro — il suivra votre commande.</p>
 
-    <div class="receipt no-screen" aria-hidden="true">
-        <h2 style="font-size:1rem">@store.Name — REÇU</h2>
-        <p class="small">@(store.Address ?? "") @store.City<br />@(store.BusinessEmail ?? "")</p>
-        <hr />
-        <p class="small"><strong>N°</strong> @order.OrderNumber<br />
-           <strong>Date</strong> @order.CreatedAtUtc.ToString("dd/MM/yyyy HH:mm") UTC<br />
-           <strong>Client</strong> @order.CustomerName — @order.CustomerPhone</p>
-        <hr />
-        @foreach (var item in order.Items)
-        {
-            <div class="summary-row"><span>@item.ProductName × @item.Quantity</span><span>@Ui.Money(item.UnitPrice * item.Quantity, order.Currency)</span></div>
-        }
-        <hr />
-        <div class="summary-row"><span>Sous-total</span><span>@Ui.Money(order.SubTotal, order.Currency)</span></div>
-        @if (order.DiscountTotal > 0) { <div class="summary-row"><span>Remise @(order.CouponCode ?? "")</span><span>−@Ui.Money(order.DiscountTotal, order.Currency)</span></div> }
-        <div class="summary-row"><span>Livraison</span><span>@Ui.Money(order.ShippingFee, order.Currency)</span></div>
-        <div class="summary-row"><strong>TOTAL</strong><span><strong>@Ui.Money(order.Total, order.Currency)</strong></span></div>
-        <p class="small">Paiement : @Ui.PaymentMethod(order.PaymentMethod) — @Ui.PaymentStatus(order.PaymentStatus)<br />Merci de votre confiance ! — Propulsée par Adhicom</p>
-    </div>
+  <div class="receipt no-screen" aria-hidden="true">
+    <h2 style="font-size:1rem">@store.Name — REÇU</h2>
+    <p class="small">@(store.Address ?? "") @store.City<br />@(store.BusinessEmail ?? "")</p>
+    <hr />
+    <p class="small"><strong>N°</strong> @order.OrderNumber<br />
+      <strong>Date</strong> @order.CreatedAtUtc.ToString("dd/MM/yyyy HH:mm") UTC<br />
+      <strong>Client</strong> @order.CustomerName — @order.CustomerPhone</p>
+    <hr />
+    @foreach (var item in order.Items)
+    {
+      <div class="summary-row"><span>@item.ProductName × @item.Quantity</span><span>@Ui.Money(item.UnitPrice * item.Quantity, order.Currency)</span></div>
+    }
+    <hr />
+    <div class="summary-row"><span>Sous-total</span><span>@Ui.Money(order.SubTotal, order.Currency)</span></div>
+    @if (order.DiscountTotal > 0) { <div class="summary-row"><span>Remise @(order.CouponCode ?? "")</span><span>−@Ui.Money(order.DiscountTotal, order.Currency)</span></div> }
+    <div class="summary-row"><span>Livraison</span><span>@Ui.Money(order.ShippingFee, order.Currency)</span></div>
+    <div class="summary-row"><strong>TOTAL</strong><span><strong>@Ui.Money(order.Total, order.Currency)</strong></span></div>
+    <p class="small">Paiement : @Ui.PaymentMethod(order.PaymentMethod) — @Ui.PaymentStatus(order.PaymentStatus)<br />Merci de votre confiance ! — Propulsée par Adhicom</p>
+  </div>
 
-    <div class="card" style="text-align:left;margin:1.2rem 0">
-        <h2 style="font-size:1rem;margin-top:0">Détails de la commande</h2>
-        @foreach (var item in order.Items)
-        {
-            <div class="summary-row"><span>@item.ProductName @(item.VariantName is null ? "" : $"({item.VariantName})") × @item.Quantity</span><span>@Ui.Money(item.UnitPrice * item.Quantity, order.Currency)</span></div>
-        }
-        <div class="summary-row"><span>Sous-total</span><span>@Ui.Money(order.SubTotal, order.Currency)</span></div>
-        @if (order.DiscountTotal > 0)
-        {
-            <div class="summary-row"><span>Remise @(order.CouponCode is null ? "" : $"({order.CouponCode})")</span><span style="color:#047857">−@Ui.Money(order.DiscountTotal, order.Currency)</span></div>
-        }
-        <div class="summary-row"><span>Livraison</span><span>@Ui.Money(order.ShippingFee, order.Currency)</span></div>
-        <div class="summary-row summary-total"><span>Total</span><span>@Ui.Money(order.Total, order.Currency)</span></div>
-        <p class="small muted" style="margin:.5rem 0 0">Paiement : @Ui.PaymentMethod(order.PaymentMethod) — @Ui.PaymentStatus(order.PaymentStatus)</p>
-    </div>
+  <div class="card" style="text-align:left;margin:1.2rem 0">
+    <h2 style="font-size:1rem;margin-top:0">Détails de la commande</h2>
+    @foreach (var item in order.Items)
+    {
+      <div class="summary-row"><span>@item.ProductName @(item.VariantName is null ? "" : $"({item.VariantName})") × @item.Quantity</span><span>@Ui.Money(item.UnitPrice * item.Quantity, order.Currency)</span></div>
+    }
+    <div class="summary-row"><span>Sous-total</span><span>@Ui.Money(order.SubTotal, order.Currency)</span></div>
+    @if (order.DiscountTotal > 0)
+    {
+      <div class="summary-row"><span>Remise @(order.CouponCode is null ? "" : $"({order.CouponCode})")</span><span style="color:#047857">−@Ui.Money(order.DiscountTotal, order.Currency)</span></div>
+    }
+    <div class="summary-row"><span>Livraison</span><span>@Ui.Money(order.ShippingFee, order.Currency)</span></div>
+    <div class="summary-row summary-total"><span>Total</span><span>@Ui.Money(order.Total, order.Currency)</span></div>
+    <p class="small muted" style="margin:.5rem 0 0">Paiement : @Ui.PaymentMethod(order.PaymentMethod) — @Ui.PaymentStatus(order.PaymentStatus)</p>
+  </div>
 
-    <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap" class="no-print">
-        @if (Model.WhatsAppUrl is not null)
-        {
-            <a class="cart-btn" href="@Model.WhatsAppUrl" target="_blank" rel="noopener">💬 Contacter la boutique sur WhatsApp</a>
-        }
-        <button type="button" class="btn btn-outline" data-print="1">🖨️ Imprimer le reçu</button>
-        <a class="btn btn-outline" href="/storefront/@store.Slug/Confirmation/@order.OrderNumber/recu.pdf">📄 Reçu PDF</a>
-        <a class="btn btn-outline" href="/suivi?numero=@order.OrderNumber">📦 Suivre ma commande</a>
-        <a class="btn btn-outline" href="/storefront/@store.Slug">← Retour à la boutique</a>
-    </div>
+  <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap" class="no-print">
+    @if (Model.WhatsAppUrl is not null)
+    {
+      <a class="cart-btn" href="@Model.WhatsAppUrl" target="_blank" rel="noopener">@Icons.Render("message", 16) Contacter la boutique sur WhatsApp</a>
+    }
+    <button type="button" class="btn btn-outline" data-print="1">@Icons.Render("printer", 16) Imprimer le reçu</button>
+    <a class="btn btn-outline" href="/storefront/@store.Slug/Confirmation/@order.OrderNumber/recu.pdf">@Icons.Render("file-text", 16) Reçu PDF</a>
+    <a class="btn btn-outline" href="/suivi?numero=@order.OrderNumber">@Icons.Render("package", 16) Suivre ma commande</a>
+    <a class="btn btn-outline" href="/storefront/@store.Slug">← Retour à la boutique</a>
+  </div>
 </div>

@@ -1,24 +1,24 @@
 @model Adhicom.Infrastructure.Identity.ApplicationUser
 @{ ViewData["Title"] = "Mes données — Adhicom"; var storesOwned = (int)(ViewData["StoresOwned"] ?? 0); }
 <section class="section">
-    <div class="container-narrow" style="max-width:640px">
-        <nav class="small muted" style="margin-bottom:.6rem"><a href="/app" style="color:var(--green-800)">← Tableau de bord</a></nav>
-        <h1 style="margin-top:0">📄 Mes données</h1>
-        <p class="muted">Conformément au RGPD, vous pouvez exporter une copie de vos données et demander leur effacement.</p>
+  <div class="container-narrow" style="max-width:640px">
+    <nav class="small muted" style="margin-bottom:.6rem"><a href="/app" style="color:var(--green-800)">← Tableau de bord</a></nav>
+    <h1 style="margin-top:0">@Icons.Render("file-text", 16) Mes données</h1>
+    <p class="muted">Conformément au RGPD, vous pouvez exporter une copie de vos données et demander leur effacement.</p>
 
-        <div class="card">
-            <h2 style="font-size:1rem;margin-top:0">Exporter mes données (JSON)</h2>
-            <p class="small muted" style="margin:.2rem 0 .6rem">Contient : profil du compte, rôles, boutiques détenues (@storesOwned), date d'export.</p>
-            <form method="post" action="/account/my-data/export">@Html.AntiForgeryToken()<button class="btn btn-primary btn-sm" type="submit">⬇️ Télécharger mes données</button></form>
-        </div>
-
-        <div class="card" style="border-left:4px solid #B91C1C">
-            <h2 style="font-size:1rem;margin-top:0;color:#B91C1C">Anonymiser mon compte</h2>
-            <p class="small muted" style="margin:.2rem 0 .6rem"><strong>Irréversible.</strong> Votre nom, téléphone et e-mail seront effacés irrémédiablement, votre compte sera désactivé et vos boutiques fermées. L'historique des commandes (montants, dates, statuts) est conservé pour les obligations comptables ; les coordonnées des acheteurs s'anonymisent depuis l'espace <a href="/app/customers" style="color:var(--green-800)">Clients</a>.</p>
-            <form method="post" action="/account/my-data/anonymize" data-confirm="Anonymiser définitivement votre compte ? Votre accès sera supprimé.">
-                @Html.AntiForgeryToken()
-                <button class="btn btn-ghost btn-sm" type="submit" style="color:#B91C1C">Anonymiser définitivement mon compte</button>
-            </form>
-        </div>
+    <div class="card">
+      <h2 style="font-size:1rem;margin-top:0">Exporter mes données (JSON)</h2>
+      <p class="small muted" style="margin:.2rem 0 .6rem">Contient : profil du compte, rôles, boutiques détenues (@storesOwned), date d'export.</p>
+      <form method="post" action="/account/my-data/export">@Html.AntiForgeryToken()<button class="btn btn-primary btn-sm" type="submit">@Icons.Render("download", 16) Télécharger mes données</button></form>
     </div>
+
+    <div class="card" style="border-left:4px solid #B91C1C">
+      <h2 style="font-size:1rem;margin-top:0;color:#B91C1C">Anonymiser mon compte</h2>
+      <p class="small muted" style="margin:.2rem 0 .6rem"><strong>Irréversible.</strong> Votre nom, téléphone et e-mail seront effacés irrémédiablement, votre compte sera désactivé et vos boutiques fermées. L'historique des commandes (montants, dates, statuts) est conservé pour les obligations comptables ; les coordonnées des acheteurs s'anonymisent depuis l'espace <a href="/app/customers" style="color:var(--green-800)">Clients</a>.</p>
+      <form method="post" action="/account/my-data/anonymize" data-confirm="Anonymiser définitivement votre compte ? Votre accès sera supprimé.">
+        @Html.AntiForgeryToken()
+        <button class="btn btn-ghost btn-sm" type="submit" style="color:#B91C1C">Anonymiser définitivement mon compte</button>
+      </form>
+    </div>
+  </div>
 </section>

@@ -1,54 +1,54 @@
 @{
-    ViewData["Title"] = "Sécurité — double authentification — Adhicom";
-    var enabled = (bool)(ViewData["Enabled"] ?? false);
-    var keyFormatted = ViewData["AuthenticatorKeyFormatted"] as string;
-    var otpauth = ViewData["Otpauth"] as string;
-    var recovery = ViewData["RecoveryCodes"] as IEnumerable<string>;
+  ViewData["Title"] = "Sécurité — double authentification — Adhicom";
+  var enabled = (bool)(ViewData["Enabled"] ?? false);
+  var keyFormatted = ViewData["AuthenticatorKeyFormatted"] as string;
+  var otpauth = ViewData["Otpauth"] as string;
+  var recovery = ViewData["RecoveryCodes"] as IEnumerable<string>;
 }
 <section class="section">
-    <div class="container-narrow" style="max-width:640px">
-        <nav class="small muted" style="margin-bottom:.6rem"><a href="/app" style="color:var(--green-800)">← Tableau de bord</a></nav>
-        <h1 style="margin-top:0">🔐 Double authentification (2FA)</h1>
-        <p class="muted">Protégez votre compte avec un code temporaire (applications : Google Authenticator, Microsoft Authenticator, Authy…).</p>
+  <div class="container-narrow" style="max-width:640px">
+    <nav class="small muted" style="margin-bottom:.6rem"><a href="/app" style="color:var(--green-800)">← Tableau de bord</a></nav>
+    <h1 style="margin-top:0">@Icons.Render("shield", 16) Double authentification (2FA)</h1>
+    <p class="muted">Protégez votre compte avec un code temporaire (applications : Google Authenticator, Microsoft Authenticator, Authy…).</p>
 
-        @if (recovery is not null)
-        {
-            <div class="card" style="border:2px solid #E3A008;background:#FFFBEB">
-                <h2 style="font-size:1rem;margin-top:0">🧾 Conservez vos codes de récupération</h2>
-                <p class="small">Chaque code ne fonctionne qu'une fois. Notez-les hors ligne — ils serviront si vous perdez votre téléphone.</p>
-                <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:.35rem;font-family:ui-monospace,monospace;font-size:.95rem">
-                    @foreach (var c in recovery) { <span style="background:#fff;border:1px solid #E5E7EB;border-radius:6px;padding:.35rem .6rem;text-align:center">@c</span> }
-                </div>
-            </div>
-        }
+    @if (recovery is not null)
+    {
+      <div class="card" style="border:2px solid #E3A008;background:#FFFBEB">
+        <h2 style="font-size:1rem;margin-top:0">@Icons.Render("receipt", 16) Conservez vos codes de récupération</h2>
+        <p class="small">Chaque code ne fonctionne qu'une fois. Notez-les hors ligne — ils serviront si vous perdez votre téléphone.</p>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:.35rem;font-family:ui-monospace,monospace;font-size:.95rem">
+          @foreach (var c in recovery) { <span style="background:#fff;border:1px solid #E5E7EB;border-radius:6px;padding:.35rem .6rem;text-align:center">@c</span> }
+        </div>
+      </div>
+    }
 
-        @if (enabled)
-        {
-            <div class="card">
-                <span class="badge badge-ok">● Activée</span>
-                <p class="small muted" style="margin:.6rem 0">Votre compte exige un code 6 chiffres à chaque connexion.</p>
-                <div style="display:flex;gap:.6rem;flex-wrap:wrap">
-                    <form method="post" action="/account/twofactor/recovery-codes">@Html.AntiForgeryToken()<button class="btn btn-ghost btn-sm" type="submit">Régénérer mes codes de récupération</button></form>
-                    <form method="post" action="/account/twofactor/disable" style="display:flex;gap:.4rem;align-items:center">@Html.AntiForgeryToken()<input type="text" name="code" inputmode="numeric" pattern="[0-9 ]*" maxlength="12" placeholder="Code à 6 chiffres" required style="width:150px" aria-label="Code 2FA pour désactiver" /><button class="btn btn-ghost btn-sm" type="submit" style="color:#B91C1C">Désactiver la 2FA</button></form>
-                </div>
-            </div>
-        }
-        else
-        {
-            <div class="card">
-                <h2 style="font-size:1rem;margin-top:0">Configurer la 2FA (2 minutes)</h2>
-                <ol class="small" style="padding-left:1.2rem;line-height:1.9">
-                    <li>Ouvrez votre application authenticator → <strong>Ajouter un compte</strong> → « Saisir une clé manuellement ».</li>
-                    <li>Entrez la clé ci-dessous (ou collez l'URI otpauth complète) :</li>
-                </ol>
-                <div style="background:#0F4C3A;color:#F4D793;border-radius:10px;padding:.8rem 1rem;font-family:ui-monospace,monospace;letter-spacing:.15em;font-size:1.05rem;text-align:center;user-select:all">@keyFormatted</div>
-                @if (otpauth is not null) { <p class="small muted" style="word-break:break-all;margin:.5rem 0 0">URI : @otpauth</p> }
-                <form method="post" action="/account/twofactor/enable" style="display:flex;gap:.4rem;align-items:center;margin-top:.8rem;flex-wrap:wrap">
-                    @Html.AntiForgeryToken()
-                    <input type="text" name="code" inputmode="numeric" pattern="[0-9 ]*" maxlength="12" placeholder="Code à 6 chiffres" required autocomplete="one-time-code" style="width:170px" aria-label="Code de vérification" />
-                    <button class="btn btn-primary" type="submit">Activer la 2FA</button>
-                </form>
-            </div>
-        }
-    </div>
+    @if (enabled)
+    {
+      <div class="card">
+        <span class="badge badge-ok"><span class="live-dot"></span>Activée</span>
+        <p class="small muted" style="margin:.6rem 0">Votre compte exige un code 6 chiffres à chaque connexion.</p>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+          <form method="post" action="/account/twofactor/recovery-codes">@Html.AntiForgeryToken()<button class="btn btn-ghost btn-sm" type="submit">Régénérer mes codes de récupération</button></form>
+          <form method="post" action="/account/twofactor/disable" style="display:flex;gap:.4rem;align-items:center">@Html.AntiForgeryToken()<input type="text" name="code" inputmode="numeric" pattern="[0-9 ]*" maxlength="12" placeholder="Code à 6 chiffres" required style="width:150px" aria-label="Code 2FA pour désactiver" /><button class="btn btn-ghost btn-sm" type="submit" style="color:#B91C1C">Désactiver la 2FA</button></form>
+        </div>
+      </div>
+    }
+    else
+    {
+      <div class="card">
+        <h2 style="font-size:1rem;margin-top:0">Configurer la 2FA (2 minutes)</h2>
+        <ol class="small" style="padding-left:1.2rem;line-height:1.9">
+          <li>Ouvrez votre application authenticator → <strong>Ajouter un compte</strong> → « Saisir une clé manuellement ».</li>
+          <li>Entrez la clé ci-dessous (ou collez l'URI otpauth complète) :</li>
+        </ol>
+        <div style="background:#0F4C3A;color:#F4D793;border-radius:10px;padding:.8rem 1rem;font-family:ui-monospace,monospace;letter-spacing:.15em;font-size:1.05rem;text-align:center;user-select:all">@keyFormatted</div>
+        @if (otpauth is not null) { <p class="small muted" style="word-break:break-all;margin:.5rem 0 0">URI : @otpauth</p> }
+        <form method="post" action="/account/twofactor/enable" style="display:flex;gap:.4rem;align-items:center;margin-top:.8rem;flex-wrap:wrap">
+          @Html.AntiForgeryToken()
+          <input type="text" name="code" inputmode="numeric" pattern="[0-9 ]*" maxlength="12" placeholder="Code à 6 chiffres" required autocomplete="one-time-code" style="width:170px" aria-label="Code de vérification" />
+          <button class="btn btn-primary" type="submit">Activer la 2FA</button>
+        </form>
+      </div>
+    }
+  </div>
 </section>

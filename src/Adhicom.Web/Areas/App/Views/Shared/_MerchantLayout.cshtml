@@ -1,93 +1,93 @@
 @{
-    var title = ViewData["Title"] as string ?? "Tableau de bord — Adhicom";
-    var currentStore = ViewData["CurrentStore"] as Adhicom.Domain.Stores.Store;
-    var myStores = ViewData["MyStores"] as IReadOnlyList<Adhicom.Domain.Stores.Store> ?? new List<Adhicom.Domain.Stores.Store>();
-    var unread = ViewData["UnreadNotifications"] as int? ?? 0;
-    var currentPath = Context.Request.Path.Value ?? "";
-    string Active(string prefix) => currentPath.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+  var title = ViewData["Title"] as string ?? "Tableau de bord — Adhicom";
+  var currentStore = ViewData["CurrentStore"] as Adhicom.Domain.Stores.Store;
+  var myStores = ViewData["MyStores"] as IReadOnlyList<Adhicom.Domain.Stores.Store> ?? new List<Adhicom.Domain.Stores.Store>();
+  var unread = ViewData["UnreadNotifications"] as int? ?? 0;
+  var currentPath = Context.Request.Path.Value ?? "";
+  string Active(string prefix) => currentPath.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? "active" : "";
 }
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="robots" content="noindex, nofollow" />
-    <title>@title</title>
-    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
-    <link rel="stylesheet" href="/css/site.css" />
-    <link rel="stylesheet" href="/css/app.css" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>@title</title>
+  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
+  <link rel="stylesheet" href="/css/site.css" asp-append-version="true" />
+  <link rel="stylesheet" href="/css/app.css" asp-append-version="true" />
 </head>
 <body class="app-shell">
-    <aside class="sidebar" aria-label="Navigation du tableau de bord">
-        <a class="logo" href="/app"><span class="logo-mark" style="background:#F4D793;color:#0F4C3A">A</span><span>Adhicom<small>Espace commerçant</small></span></a>
+  <aside class="sidebar" aria-label="Navigation du tableau de bord">
+    <a class="logo" href="/app"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#E9B44C"/><path d="M32 11 L50 53 H41 L37.3 43 H26.3 L22.6 53 H13.5 Z M32 23.4 L28.2 34.4 H35.7 Z" fill="#241A02"/></svg><span>Adhicom<small>Espace commerçant</small></span></a>
 
-        @if (myStores.Count > 0)
-        {
-            <form method="post" action="/app/stores/select" class="store-switcher">
-                @Html.AntiForgeryToken()
-                <label class="small" style="color:#9FC6B2;margin-bottom:.3rem" for="active-store">Boutique active</label>
-                <select id="active-store" name="id" data-auto-submit="1">
-                    @foreach (var s in myStores)
-                    {
-                        <option value="@s.Id" selected="@(currentStore?.Id == s.Id ? "selected" : null)">@s.Name (@s.Slug)</option>
-                    }
-                </select>
-            </form>
-        }
+    @if (myStores.Count > 0)
+    {
+      <form method="post" action="/app/stores/select" class="store-switcher">
+        @Html.AntiForgeryToken()
+        <label class="small" style="color:#9FC6B2;margin-bottom:.3rem" for="active-store">Boutique active</label>
+        <select id="active-store" name="id" data-auto-submit="1">
+          @foreach (var s in myStores)
+          {
+            <option value="@s.Id" selected="@(currentStore?.Id == s.Id ? "selected" : null)">@s.Name (@s.Slug)</option>
+          }
+        </select>
+      </form>
+    }
 
-        <div class="sidebar-section">Pilotage</div>
-        <a class="sidebar-link @(currentPath == "/app" || currentPath == "/app/" ? "active" : "")" href="/app">📊 Tableau de bord</a>
-        <a class="sidebar-link @Active("/app/orders")" href="/app/orders">🧾 Commandes</a>
-        <a class="sidebar-link @Active("/app/products")" href="/app/products">📦 Produits</a>
-        <a class="sidebar-link @Active("/app/categories")" href="/app/categories">🏷️ Catégories</a>
-        <a class="sidebar-link @Active("/app/customers")" href="/app/customers">👥 Clients</a>
-        <a class="sidebar-link @Active("/app/coupons")" href="/app/coupons">🎟️ Codes promo</a>
-        <a class="sidebar-link @Active("/app/reviews")" href="/app/reviews">⭐ Avis clients</a>
-        <a class="sidebar-link @Active("/app/analytics")" href="/app/analytics">📊 Analytiques</a>
-        @if (string.IsNullOrEmpty((string?)ViewData["CurrentRole"]) || (string?)ViewData["CurrentRole"] == "owner")
-        {
-            <a class="sidebar-link @Active("/app/team")" href="/app/team">👥 Équipe</a>
-        }
-        <a class="sidebar-link @Active("/app/domains")" href="/app/domains">🌐 Domaines</a>
+    <div class="sidebar-section">Pilotage</div>
+    <a class="sidebar-link @(currentPath == "/app" || currentPath == "/app/" ? "active" : "")" href="/app">@Icons.Render("home", 17) Tableau de bord</a>
+    <a class="sidebar-link @Active("/app/orders")" href="/app/orders">@Icons.Render("receipt", 16) Commandes</a>
+    <a class="sidebar-link @Active("/app/products")" href="/app/products">@Icons.Render("package", 16) Produits</a>
+    <a class="sidebar-link @Active("/app/categories")" href="/app/categories">@Icons.Render("tag", 16) Catégories</a>
+    <a class="sidebar-link @Active("/app/customers")" href="/app/customers">@Icons.Render("users", 16) Clients</a>
+    <a class="sidebar-link @Active("/app/coupons")" href="/app/coupons">@Icons.Render("percent", 16) Codes promo</a>
+    <a class="sidebar-link @Active("/app/reviews")" href="/app/reviews">@Icons.Render("star", 16) Avis clients</a>
+    <a class="sidebar-link @Active("/app/analytics")" href="/app/analytics">@Icons.Render("pie-chart", 17) Analytiques</a>
+    @if (string.IsNullOrEmpty((string?)ViewData["CurrentRole"]) || (string?)ViewData["CurrentRole"] == "owner")
+    {
+      <a class="sidebar-link @Active("/app/team")" href="/app/team">@Icons.Render("users", 16) Équipe</a>
+    }
+    <a class="sidebar-link @Active("/app/domains")" href="/app/domains">@Icons.Render("globe", 16) Domaines</a>
 
-        <div class="sidebar-section">Votre boutique</div>
-        <a class="sidebar-link @Active("/app/settings")" href="/app/settings">🎨 Apparence &amp; profil</a>
-        <a class="sidebar-link @Active("/app/settings/shipping")" href="/app/settings/shipping">🚚 Livraison</a>
-        <a class="sidebar-link @Active("/app/settings/payments")" href="/app/settings/payments">💵 Paiements</a>
-        <a class="sidebar-link @Active("/app/onboarding")" href="/app/onboarding">🚀 Configuration guidée</a>
-        @if (currentStore is not null)
-        {
-            <a class="sidebar-link" href="/storefront/@currentStore.Slug" target="_blank" rel="noopener">🌐 Voir ma boutique ↗</a>
-        }
+    <div class="sidebar-section">Votre boutique</div>
+    <a class="sidebar-link @Active("/app/settings")" href="/app/settings">@Icons.Render("palette", 16) Apparence &amp; profil</a>
+    <a class="sidebar-link @Active("/app/settings/shipping")" href="/app/settings/shipping">@Icons.Render("truck", 16) Livraison</a>
+    <a class="sidebar-link @Active("/app/settings/payments")" href="/app/settings/payments">@Icons.Render("banknote", 16) Paiements</a>
+    <a class="sidebar-link @Active("/app/onboarding")" href="/app/onboarding">@Icons.Render("rocket", 16) Configuration guidée</a>
+    @if (currentStore is not null)
+    {
+      <a class="sidebar-link" href="/storefront/@currentStore.Slug" target="_blank" rel="noopener">@Icons.Render("external", 16) Voir ma boutique</a>
+    }
 
-        <div class="sidebar-section">Compte</div>
-        <a class="sidebar-link @Active("/app/stores")" href="/app/stores">🏪 Mes boutiques</a>
-        <a class="sidebar-link @Active("/app/subscription")" href="/app/subscription">⭐ Abonnement</a>
-        <a class="sidebar-link @Active("/app/notifications")" href="/app/notifications">🔔 Notifications @if (unread > 0) { <span class="count">@unread</span> }</a>
+    <div class="sidebar-section">Compte</div>
+    <a class="sidebar-link @Active("/app/stores")" href="/app/stores">@Icons.Render("store", 16) Mes boutiques</a>
+    <a class="sidebar-link @Active("/app/subscription")" href="/app/subscription">@Icons.Render("star", 16) Abonnement</a>
+    <a class="sidebar-link @Active("/app/notifications")" href="/app/notifications">@Icons.Render("bell", 16) Notifications @if (unread > 0) { <span class="count">@unread</span> }</a>
 
-        <div style="margin-top:auto;padding-top:1.2rem">
-            <a class="sidebar-link" href="/account/my-data"><span aria-hidden="true">📄</span> Mes données</a>
-            <a class="sidebar-link" href="/account/twofactor">🔐 Sécurité (2FA)</a>
-            <form method="post" action="/account/logout">@Html.AntiForgeryToken()<button class="sidebar-link" type="submit" style="width:100%;text-align:left;background:none;border:none;cursor:pointer">🚪 Se déconnecter</button></form>
-        </div>
-    </aside>
-
-    <div class="app-main">
-        <header class="topbar">
-            <span class="topbar-title">@(currentStore?.Name ?? "Adhicom")</span>
-            <div style="display:flex;gap:.6rem;align-items:center">
-                @if (currentStore?.Status == Adhicom.Domain.Common.StoreStatus.Active) { <span class="badge badge-ok" title="Boutique en ligne">● En ligne</span> }
-                else if (currentStore is not null) { <span class="badge badge-warn">@Ui.StoreStatus(currentStore.Status)</span> }
-                <a class="icon-btn" href="/app/notifications" aria-label="Notifications">🔔 @if (unread > 0) { <span class="dot">@unread</span> }</a>
-            </div>
-        </header>
-        <main class="app-content">
-            @RenderBody()
-        </main>
+    <div style="margin-top:auto;padding-top:1.2rem">
+      <a class="sidebar-link" href="/account/my-data">@Icons.Render("file-text", 16) Mes données</a>
+      <a class="sidebar-link" href="/account/twofactor">@Icons.Render("shield", 16) Sécurité (2FA)</a>
+      <form method="post" action="/account/logout">@Html.AntiForgeryToken()<button class="sidebar-link" type="submit" style="width:100%;text-align:left;background:none;border:none;cursor:pointer">@Icons.Render("log-out", 16) Se déconnecter</button></form>
     </div>
+  </aside>
 
-    <partial name="~/Views/Shared/_Toast.cshtml" />
-    <script src="/js/site.js"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+  <div class="app-main">
+    <header class="topbar">
+      <span class="topbar-title">@(currentStore?.Name ?? "Adhicom")</span>
+      <div style="display:flex;gap:.6rem;align-items:center">
+        @if (currentStore?.Status == Adhicom.Domain.Common.StoreStatus.Active) { <span class="badge badge-ok" title="Boutique en ligne"><span class="live-dot"></span>En ligne</span> }
+        else if (currentStore is not null) { <span class="badge badge-warn">@Ui.StoreStatus(currentStore.Status)</span> }
+        <a class="icon-btn" href="/app/notifications" aria-label="Notifications">@Icons.Render("bell", 16) @if (unread > 0) { <span class="dot">@unread</span> }</a>
+      </div>
+    </header>
+    <main class="app-content">
+      @RenderBody()
+    </main>
+  </div>
+
+  <partial name="~/Views/Shared/_Toast.cshtml" />
+  <script src="/js/site.js"></script>
+  @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

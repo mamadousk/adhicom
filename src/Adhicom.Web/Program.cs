@@ -23,6 +23,11 @@ using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Surcharge locale NON commitee (appsettings.Local.json, ignore par .gitignore) —
+// copie-colle de appsettings.Local.json.example : un seul fichier a renseigner une fois
+// sur ta machine (mot de passe PostgreSQL local), rien ne part sur GitHub.
+builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+
 // Sentry (monitoring erreurs) — actif UNIQUEMENT si Sentry:Dsn / SENTRY_DSN est défini (sinon le SDK se désactive).
 // Aucune donnée personnelle envoyée (SendDefaultPii = false). Voir docs/operations.md.
 var sentryDsn = builder.Configuration["Sentry:Dsn"] ?? Environment.GetEnvironmentVariable("SENTRY_DSN");

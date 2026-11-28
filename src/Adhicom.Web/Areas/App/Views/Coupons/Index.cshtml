@@ -1,97 +1,97 @@
 @model List<Adhicom.Domain.Marketing.Coupon>
 @{
-    ViewData["Title"] = "Codes promo — Adhicom";
+  ViewData["Title"] = "Codes promo — Adhicom";
 }
 @if (ViewData["PlanLocked"] is bool locked && locked)
 {
-    <div class="card" style="border-left:4px solid var(--accent);margin-bottom:1rem;background:#FFFBEB">
-        <strong>🔒 Fonctionnalité Pro</strong>
-        <p class="small muted" style="margin:.35rem 0 0">Votre plan @ViewData["PlanName"] n'inclut pas les codes promo. <a href="/app/subscription" style="color:var(--green-800);font-weight:600">Passer au plan Pro →</a></p>
-    </div>
+  <div class="card" style="border-left:4px solid var(--accent);margin-bottom:1rem;background:#FFFBEB">
+    <strong>@Icons.Render("lock", 16) Fonctionnalité Pro</strong>
+    <p class="small muted" style="margin:.35rem 0 0">Votre plan @ViewData["PlanName"] n'inclut pas les codes promo. <a href="/app/subscription" style="color:var(--green-800);font-weight:600">Passer au plan Pro →</a></p>
+  </div>
 }
 <div class="page-head">
-    <div>
-        <h1 style="margin:0">🎟️ Codes promo</h1>
-        <p class="muted small" style="margin:.2rem 0 0">Remises pour vos clients : pourcentage ou montant fixe. Le code est unique par boutique.</p>
-    </div>
+  <div>
+    <h1 style="margin:0">@Icons.Render("percent", 16) Codes promo</h1>
+    <p class="muted small" style="margin:.2rem 0 0">Remises pour vos clients : pourcentage ou montant fixe. Le code est unique par boutique.</p>
+  </div>
 </div>
 
 <div class="two-col" style="grid-template-columns:1.35fr 1fr;align-items:start;gap:1.2rem">
-    <div class="card" style="overflow:auto">
-        <h2 style="font-size:1rem;margin-top:0">Vos codes (@Model.Count)</h2>
-        @if (Model.Count == 0)
-        {
-            <p class="muted small">Aucun code pour l'instant. Créez-en un pour booster vos ventes (ex. <strong>BIENVENUE10</strong>).</p>
-        }
-        else
-        {
-            <table class="table" style="width:100%;font-size:.9rem">
-                <thead><tr><th>Code</th><th>Remise</th><th>Validité</th><th>Usages</th><th>État</th><th></th></tr></thead>
-                <tbody>
-                    @foreach (var c in Model)
-                    {
-                        <tr>
-                            <td><strong>@c.Code</strong>@if (c.Description is not null) { <br /><span class="small muted">@c.Description</span> }</td>
-                            <td>@(c.Type == Adhicom.Domain.Marketing.CouponType.Percent ? $"{c.Value:0.##} %" : Ui.Money(c.Value))@(c.MinSubtotal is { } min ? Html.Raw($"<br /><span class=\"small muted\">dès {Ui.Money(min)}</span>") : null)</td>
-                            <td class="small">@(c.StartsAtUtc is null && c.ExpiresAtUtc is null ? "Toujours" : $"{(c.StartsAtUtc?.ToString("dd/MM/yy") ?? "…")} → {(c.ExpiresAtUtc?.ToString("dd/MM/yy") ?? "…")}")</td>
-                            <td>@c.UsedCount@(c.MaxUses is { } max ? $" / {max}" : "")</td>
-                            <td>@(c.IsActive ? Html.Raw("<span class=\"badge badge-ok\">Actif</span>") : Html.Raw("<span class=\"badge badge-warn\">Inactif</span>"))</td>
-                            <td style="white-space:nowrap">
-                                <form method="post" action="/app/coupons/toggle/@c.Id" style="display:inline">@Html.AntiForgeryToken()<button class="btn btn-ghost btn-sm" type="submit">@(c.IsActive ? "Désactiver" : "Réactiver")</button></form>
-                                <form method="post" action="/app/coupons/delete/@c.Id" style="display:inline" data-confirm="Supprimer le code @c.Code ?">@Html.AntiForgeryToken()<button class="btn btn-ghost btn-sm" type="submit" style="color:#B91C1C">Supprimer</button></form>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        }
-    </div>
+  <div class="card" style="overflow:auto">
+    <h2 style="font-size:1rem;margin-top:0">Vos codes (@Model.Count)</h2>
+    @if (Model.Count == 0)
+    {
+      <p class="muted small">Aucun code pour l'instant. Créez-en un pour booster vos ventes (ex. <strong>BIENVENUE10</strong>).</p>
+    }
+    else
+    {
+      <table class="table" style="width:100%;font-size:.9rem">
+        <thead><tr><th>Code</th><th>Remise</th><th>Validité</th><th>Usages</th><th>État</th><th></th></tr></thead>
+        <tbody>
+          @foreach (var c in Model)
+          {
+            <tr>
+              <td><strong>@c.Code</strong>@if (c.Description is not null) { <br /><span class="small muted">@c.Description</span> }</td>
+              <td>@(c.Type == Adhicom.Domain.Marketing.CouponType.Percent ? $"{c.Value:0.##} %" : Ui.Money(c.Value))@(c.MinSubtotal is { } min ? Html.Raw($"<br /><span class=\"small muted\">dès {Ui.Money(min)}</span>") : null)</td>
+              <td class="small">@(c.StartsAtUtc is null && c.ExpiresAtUtc is null ? "Toujours" : $"{(c.StartsAtUtc?.ToString("dd/MM/yy") ?? "…")} → {(c.ExpiresAtUtc?.ToString("dd/MM/yy") ?? "…")}")</td>
+              <td>@c.UsedCount@(c.MaxUses is { } max ? $" / {max}" : "")</td>
+              <td>@(c.IsActive ? Html.Raw("<span class=\"badge badge-ok\">Actif</span>") : Html.Raw("<span class=\"badge badge-warn\">Inactif</span>"))</td>
+              <td style="white-space:nowrap">
+                <form method="post" action="/app/coupons/toggle/@c.Id" style="display:inline">@Html.AntiForgeryToken()<button class="btn btn-ghost btn-sm" type="submit">@(c.IsActive ? "Désactiver" : "Réactiver")</button></form>
+                <form method="post" action="/app/coupons/delete/@c.Id" style="display:inline" data-confirm="Supprimer le code @c.Code ?">@Html.AntiForgeryToken()<button class="btn btn-ghost btn-sm" type="submit" style="color:#B91C1C">Supprimer</button></form>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
 
-    <form method="post" action="/app/coupons/create" class="card" style="display:flex;flex-direction:column;gap:.6rem">
-        @Html.AntiForgeryToken()
-        <h2 style="font-size:1rem;margin:0">Créer un code</h2>
-        <div>
-            <label for="code">Code *</label>
-            <input id="code" name="code" type="text" required minlength="3" maxlength="40" pattern="[A-Za-z0-9_-]{3,40}" placeholder="BIENVENUE10" style="text-transform:uppercase" />
-            <span class="small muted">Lettres, chiffres, « - » et « _ » (3–40 caractères).</span>
-        </div>
-        <div>
-            <label for="description">Description (facultatif)</label>
-            <input id="description" name="description" type="text" maxlength="200" placeholder="Ex. Promo de lancement" />
-        </div>
-        <div class="row">
-            <div>
-                <label for="type">Type *</label>
-                <select id="type" name="type" required>
-                    <option value="Percent">Pourcentage (%)</option>
-                    <option value="Fixed">Montant fixe</option>
-                </select>
-            </div>
-            <div>
-                <label for="value">Valeur *</label>
-                <input id="value" name="value" type="number" step="0.01" min="0.01" required placeholder="10" />
-            </div>
-        </div>
-        <div class="row">
-            <div>
-                <label for="minSubtotal">Sous-total minimum</label>
-                <input id="minSubtotal" name="minSubtotal" type="number" step="0.01" min="0" placeholder="0 = aucun" />
-            </div>
-            <div>
-                <label for="maxUses">Nb max d'usages</label>
-                <input id="maxUses" name="maxUses" type="number" step="1" min="1" placeholder="illimité" />
-            </div>
-        </div>
-        <div class="row">
-            <div>
-                <label for="startsAt">Valide à partir du</label>
-                <input id="startsAt" name="startsAt" type="date" />
-            </div>
-            <div>
-                <label for="expiresAt">Expire le</label>
-                <input id="expiresAt" name="expiresAt" type="date" />
-            </div>
-        </div>
-        <button class="btn btn-primary" type="submit" style="align-self:flex-start">Créer le code</button>
-    </form>
+  <form method="post" action="/app/coupons/create" class="card" style="display:flex;flex-direction:column;gap:.6rem">
+    @Html.AntiForgeryToken()
+    <h2 style="font-size:1rem;margin:0">Créer un code</h2>
+    <div>
+      <label for="code">Code *</label>
+      <input id="code" name="code" type="text" required minlength="3" maxlength="40" pattern="[A-Za-z0-9_-]{3,40}" placeholder="BIENVENUE10" style="text-transform:uppercase" />
+      <span class="small muted">Lettres, chiffres, « - » et « _ » (3–40 caractères).</span>
+    </div>
+    <div>
+      <label for="description">Description (facultatif)</label>
+      <input id="description" name="description" type="text" maxlength="200" placeholder="Ex. Promo de lancement" />
+    </div>
+    <div class="row">
+      <div>
+        <label for="type">Type *</label>
+        <select id="type" name="type" required>
+          <option value="Percent">Pourcentage (%)</option>
+          <option value="Fixed">Montant fixe</option>
+        </select>
+      </div>
+      <div>
+        <label for="value">Valeur *</label>
+        <input id="value" name="value" type="number" step="0.01" min="0.01" required placeholder="10" />
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="minSubtotal">Sous-total minimum</label>
+        <input id="minSubtotal" name="minSubtotal" type="number" step="0.01" min="0" placeholder="0 = aucun" />
+      </div>
+      <div>
+        <label for="maxUses">Nb max d'usages</label>
+        <input id="maxUses" name="maxUses" type="number" step="1" min="1" placeholder="illimité" />
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="startsAt">Valide à partir du</label>
+        <input id="startsAt" name="startsAt" type="date" />
+      </div>
+      <div>
+        <label for="expiresAt">Expire le</label>
+        <input id="expiresAt" name="expiresAt" type="date" />
+      </div>
+    </div>
+    <button class="btn btn-primary" type="submit" style="align-self:flex-start">Créer le code</button>
+  </form>
 </div>
