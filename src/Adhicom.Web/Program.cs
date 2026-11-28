@@ -130,6 +130,7 @@ builder.Services.AddScoped<IPaymentProviderRegistry, PaymentProviderRegistry>();
 builder.Services.AddScoped<IPaymentWebhookProcessor, PaymentWebhookProcessor>();
 
 builder.Services.AddScoped<IFileStorage, LocalFileStorage>();
+builder.Services.AddScoped<IImageService, ImageService>();
 if (string.IsNullOrWhiteSpace(builder.Configuration["Smtp:Host"]))
     builder.Services.AddSingleton<IEmailSender, LoggingEmailSender>();
 else

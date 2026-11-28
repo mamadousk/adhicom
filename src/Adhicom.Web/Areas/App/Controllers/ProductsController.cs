@@ -19,11 +19,12 @@ public class ProductsController : MerchantControllerBase
     private readonly Adhicom.Infrastructure.Persistence.AdhicomDbContext _db;
     private readonly IProductService _products;
     private readonly IFileStorage _files;
+    private readonly IImageService _images;
 
-    public ProductsController(Adhicom.Infrastructure.Persistence.AdhicomDbContext db, IProductService products, IFileStorage files,
+    public ProductsController(Adhicom.Infrastructure.Persistence.AdhicomDbContext db, IProductService products, IFileStorage files, IImageService images,
         IStoreService storeService, ITenantContext tenant, ICurrentUser currentUser, INotificationService notifications, ISubscriptionLimitService limits)
         : base(storeService, tenant, currentUser, notifications, limits)
-        => (_db, _products, _files) = (db, products, files);
+        => (_db, _products, _files, _images) = (db, products, files, images);
 
     public async Task<IActionResult> Index(string? q, string? status, int page = 1)
     {
@@ -188,6 +189,7 @@ public class ProductsController : MerchantControllerBase
             _db.ProductImages.Remove(image);
             await _db.SaveChangesAsync();
             try { await _files.DeleteAsync(image.Url); } catch { /* fichier déjà absent : ignoré */ }
+            if (image.ThumbUrl is not null) { try { await _files.DeleteAsync(image.ThumbUrl); } catch { /* idem */ } }
             TempData["Toast"] = "Image supprimée.";
         }
         return Redirect($"/app/products/edit/{productId}");
@@ -205,8 +207,12 @@ public class ProductsController : MerchantControllerBase
             try
             {
                 using var stream = file.OpenReadStream();
-                var url = await _files.SaveAsync(stream, file.FileName, file.ContentType, $"stores/{CurrentStore!.Id}");
-                _db.ProductImages.Add(new ProductImage { StoreId = CurrentStore.Id, ProductId = productId, Url = url, IsPrimary = !hasPrimary, DisplayOrder = order++ });
+                var processed = await _images.ProcessAsync(stream, file.ContentType);
+                using var ms = new MemoryStream(processed.MainWebp, writable: false);
+                using var thumbMs = new MemoryStream(processed.ThumbWebp, writable: false);
+                var url = await _files.SaveAsync(ms, "image.webp", "image/webp", $"stores/{CurrentStore!.Id}");
+                var thumbUrl = await _files.SaveAsync(thumbMs, "image-thumb.webp", "image/webp", $"stores/{CurrentStore!.Id}");
+                _db.ProductImages.Add(new ProductImage { StoreId = CurrentStore.Id, ProductId = productId, Url = url, ThumbUrl = thumbUrl, IsPrimary = !hasPrimary, DisplayOrder = order++ });
                 hasPrimary = true;
             }
             catch (InvalidOperationException ex)

@@ -69,7 +69,7 @@
     }
     @foreach (var p in products)
     {
-        var img = p.Images.OrderByDescending(i => i.IsPrimary).ThenBy(i => i.DisplayOrder).FirstOrDefault()?.Url;
+        var _img0 = p.Images.OrderByDescending(i => i.IsPrimary).ThenBy(i => i.DisplayOrder).FirstOrDefault(); var img = _img0?.ThumbUrl ?? _img0?.Url;
         var promo = p.CompareAtPrice is { } cap && cap > p.Price;
         <a class="product-card" href="/storefront/@store.Slug/Product/@p.Slug">
             <div class="product-media">

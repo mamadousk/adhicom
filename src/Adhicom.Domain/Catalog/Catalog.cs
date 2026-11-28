@@ -38,6 +38,7 @@ public class ProductImage : TenantEntity
     public Guid ProductId { get; set; }
     public Product? Product { get; set; }
     public required string Url { get; set; }
+    public string? ThumbUrl { get; set; }              // Vignette WebP (≈480 px) générée à l'upload ; null = ancienne image
     public bool IsPrimary { get; set; }
     public int DisplayOrder { get; set; }
 }

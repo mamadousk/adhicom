@@ -49,7 +49,7 @@
                         <div class="gallery-thumbs">
                             @foreach (var img in images)
                             {
-                                <img src="@img.Url" alt="Photo de @product.Name" class="gallery-thumb @(img.Url == mainImg ? "active" : "")" data-full="@img.Url" />
+                                <img src="@(img.ThumbUrl ?? img.Url)" alt="Photo de @product.Name" class="gallery-thumb @(img.Url == mainImg ? "active" : "")" data-full="@img.Url" loading="lazy" />
                             }
                         </div>
                     }
@@ -172,7 +172,7 @@
         <div class="shop-grid" style="padding:0;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
             @foreach (var p in related)
             {
-                var img = p.Images.OrderByDescending(i => i.IsPrimary).FirstOrDefault()?.Url;
+                var _img0 = p.Images.OrderByDescending(i => i.IsPrimary).FirstOrDefault(); var img = _img0?.ThumbUrl ?? _img0?.Url;
                 <a class="product-card" href="/storefront/@storeSlug/Product/@p.Slug">
                     <div class="product-media">@if (img is not null) { <img src="@img" alt="@p.Name" loading="lazy" /> }</div>
                     <div class="product-body"><span class="product-title" style="min-height:2em">@p.Name</span><span class="product-price">@Ui.Money(p.Price, currency)</span></div>
