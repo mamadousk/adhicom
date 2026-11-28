@@ -367,6 +367,7 @@ public class TwoFactorLoginViewModel
 public class AnalyticsViewModel
 {
     public Adhicom.Domain.Stores.Store Store { get; set; } = null!;
+    public string Currency { get; set; } = "USD";
     public DateOnly From { get; set; }
     public DateOnly To { get; set; }
     public int Days { get; set; }

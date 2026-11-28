@@ -5,6 +5,7 @@ using Adhicom.Application.Subscriptions;
 using Adhicom.Application.Common;
 using Adhicom.Application.Stats;
 using Adhicom.Domain.Orders;
+using Adhicom.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -51,9 +52,12 @@ public class AnalyticsController : MerchantControllerBase
             .OrderByDescending(x => x.Qty).Take(8).ToList();
 
         var paidOrders = rows.Sum(r => r.Orders) - rows.Sum(r => r.Cancelled);
+        var settings = await _db.StoreSettings.AsNoTracking().FirstOrDefaultAsync(x => x.StoreId == CurrentStore.Id, ct);
+        var currency = settings?.Currency ?? "USD";
         var vm = new AnalyticsViewModel
         {
             Store = CurrentStore,
+            Currency = currency,
             From = from,
             To = to,
             Days = days,

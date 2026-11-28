@@ -220,7 +220,7 @@ public class AccountController : Controller
             var key = await _userManager.GetAuthenticatorKeyAsync(user);
             if (key is null) { await _userManager.ResetAuthenticatorKeyAsync(user); key = await _userManager.GetAuthenticatorKeyAsync(user); }
             ViewData["AuthenticatorKey"] = key;
-            ViewData["AuthenticatorKeyFormatted"] = FormatAuthenticatorKey(key);
+            ViewData["AuthenticatorKeyFormatted"] = key is null ? "" : FormatAuthenticatorKey(key);
             ViewData["Otpauth"] = $"otpauth://totp/Adhicom:{Uri.EscapeDataString(user.Email ?? "user")}?secret={key}&issuer=Adhicom&digits=6&period=30";
         }
         if (TempData["RecoveryCodes"] is string packed && packed.Length > 0)

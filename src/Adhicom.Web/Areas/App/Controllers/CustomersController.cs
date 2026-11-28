@@ -98,7 +98,6 @@ public class CustomersController : MerchantControllerBase
         customer.Email = null;
         customer.City = null;
         customer.Address = null;
-        customer.Notes = null;
         customer.UpdatedAtUtc = DateTime.UtcNow;
 
         // 2) Instantanés de commande : effacement des coordonnées de livraison
