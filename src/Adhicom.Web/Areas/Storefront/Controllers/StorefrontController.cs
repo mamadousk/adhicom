@@ -1,6 +1,7 @@
 using Adhicom.Application.Common;
 using Adhicom.Application.Orders;
 using Adhicom.Application.Subscriptions;
+// ITurnstileService pour la vérification anti-robot du tunnel de commande
 using Adhicom.Domain.Catalog;
 using Adhicom.Domain.Marketing;
 using Adhicom.Domain.Common;
@@ -31,9 +32,10 @@ public class StorefrontController : Controller
     private readonly ICartService _cart;
     private readonly IOrderService _orders;
     private readonly ISubscriptionLimitService _limits;
+    private readonly ITurnstileService _turnstile;
 
-    public StorefrontController(AdhicomDbContext db, ITenantContext tenant, ICartService cart, IOrderService orders, ISubscriptionLimitService limits)
-        => (_db, _tenant, _cart, _orders, _limits) = (db, tenant, cart, orders, limits);
+    public StorefrontController(AdhicomDbContext db, ITenantContext tenant, ICartService cart, IOrderService orders, ISubscriptionLimitService limits, ITurnstileService turnstile)
+        => (_db, _tenant, _cart, _orders, _limits, _turnstile) = (db, tenant, cart, orders, limits, turnstile);
 
     // ===================== Résolution boutique =====================
     private async Task<Store?> ResolveStoreAsync(string slug)
@@ -264,6 +266,7 @@ public class StorefrontController : Controller
         if (StoreUnavailableResult(store, settings) is { } unavailable) return unavailable;
 
         ViewData["Store"] = store;
+        ViewData["Turnstile"] = _turnstile;
         var token = GetCartToken(store.Id);
         var cart = await _cart.GetOrCreateAsync(store.Id, token);
         if (cart.Items.Count == 0) return Redirect($"/storefront/{store.Slug}/Panier");
@@ -291,8 +294,11 @@ public class StorefrontController : Controller
         if (cart.Items.Count == 0) return Redirect($"/storefront/{store.Slug}/Panier");
 
         ViewData["Store"] = store;
+        if (_turnstile.IsEnabled && !await _turnstile.ValidateAsync(Request.Form["cf-turnstile-response"].ToString(), HttpContext.Connection.RemoteIpAddress?.ToString()))
+            ModelState.AddModelError(string.Empty, "Vérification anti-robot échouée. Rechargez la page et réessayez.");
         if (!ModelState.IsValid)
         {
+            ViewData["Turnstile"] = _turnstile;
             var vm = await BuildCheckoutViewModelAsync(store, settings, cart);
             vm.Form = form;
             await ApplyCouponPreviewAsync(store.Id, vm, form.CouponCode);
@@ -307,6 +313,7 @@ public class StorefrontController : Controller
         ViewData["Store"] = store;
         if (!result.Success)
         {
+            ViewData["Turnstile"] = _turnstile;
             ModelState.AddModelError(string.Empty, result.Error!);
             var vm = await BuildCheckoutViewModelAsync(store, settings, cart);
             vm.Form = form;

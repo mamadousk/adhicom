@@ -40,6 +40,16 @@ public interface IImageService
     Task<ProcessedImage> ProcessAsync(Stream content, string contentType, CancellationToken cancellationToken = default);
 }
 
+public interface ITurnstileService
+{
+    /// <summary>Vrai si Turnstile est configuré (Adhicom:Turnstile:SecretKey).</summary>
+    bool IsEnabled { get; }
+    /// <summary>Clef publique pour le widget (null si désactivé).</summary>
+    string? SiteKey { get; }
+    /// <summary>Vérifie le token côté siteverify. Renvoie true si désactivé (no-op) ou si Cloudflare accepte.</summary>
+    Task<bool> ValidateAsync(string? token, string? remoteIp, CancellationToken cancellationToken = default);
+}
+
 public interface IFileStorage
 {
     /// <summary>Enregistre un fichier et retourne son URL publique relative (ex. "/uploads/x/y.jpg").</summary>

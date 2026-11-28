@@ -123,7 +123,7 @@ public sealed class SecurityHeadersMiddleware
             {
                 var frameAncestors = _allowFraming ? "" : "; frame-ancestors 'self'";
                 headers["Content-Security-Policy"] =
-                    $"default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; form-action 'self'; base-uri 'self'{frameAncestors}";
+                    $"default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' https://challenges.cloudflare.com; font-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'self'{frameAncestors}";
             }
             return Task.CompletedTask;
         });

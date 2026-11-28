@@ -93,6 +93,14 @@
         <div class="summary-row"><span>Livraison</span><span class="small muted">selon le mode choisi</span></div>
         <div class="summary-row summary-total"><span>Total estimé</span><span>@Ui.Money(Model.SubTotal - Model.CouponDiscountPreview, currency)</span></div>
         @if (Model.DeliveryInfo is not null) { <p class="small muted" style="margin:.4rem 0 0">🚚 @Model.DeliveryInfo</p> }
+        @{
+            var turnstile = ViewData["Turnstile"] as Adhicom.Application.Common.ITurnstileService;
+        }
+        @if (turnstile is { IsEnabled: true, SiteKey: not null })
+        {
+            <div class="cf-turnstile" data-sitekey="@turnstile.SiteKey" data-theme="light" style="margin-top:.75rem;display:flex;justify-content:center"></div>
+            <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+        }
         <button type="submit" form="checkout-form" class="cart-btn" style="width:100%;justify-content:center;font-size:1rem;padding:.8rem;margin-top:.8rem">✅ Confirmer la commande</button>
         <p class="small muted" style="margin-top:.5rem;text-align:center">En commandant, vous acceptez nos conditions. Le commerçant confirme la commande et le paiement.</p>
     </aside>
